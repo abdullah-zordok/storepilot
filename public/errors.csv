@@ -1,0 +1,6 @@
+﻿store,currency,timezone,orderId,lineId,date,sku,qty,unitPrice,unitCost,netDiscount,returnedQty,status,customerKey,onHand,leadDays,safety
+Riyadh,SAR,Asia/Riyadh,SP-1000,1,2026-09-01,AUR-101,2,249,224,2,0,paid,C100,8,4,6
+Riyadh,SAR,Asia/Riyadh,SP-1000,1,2026-09-01,AUR-101,2,249,224,2,0,paid,C100,8,4,6
+Riyadh,SAR,Asia/Riyadh,SP-1000,2,2026-09-01,ORB-102,2,189,108,7,99,paid,C100,54,5,7
+Riyadh,SAR,Asia/Riyadh,SP-1001,1,2026-09-01,ARC-103,4,,130,8,0,paid,C101,0,6,8
+Riyadh,SAR,Asia/Riyadh,SP-1001,2,2026-02-30,VIA-104,2,129,83,5,0,paid,C101,22,7,9

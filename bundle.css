@@ -1,0 +1,408 @@
+.pairActions {
+  display: grid;
+  gap: 5px;
+}
+.basket article .pairActions button {
+  grid-column: auto;
+  grid-row: auto;
+}
+.basket article .bundleOpen {
+  color: white;
+  background: var(--blue);
+}
+.basket article .bundleOpen:hover {
+  background: #004a9d;
+}
+body:has(.kit[open]) {
+  overflow: hidden;
+}
+.kit {
+  width: min(1020px, 96vw);
+  padding: 0 26px 22px;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+.kitHead,
+.kitContext,
+.kitDiff,
+.kitLimit,
+.kitPrice,
+.kitSave {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.kitHead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.kitHead svg,
+.kitHead button,
+.kitRow button {
+  color: var(--blue);
+}
+.kitContext {
+  justify-content: flex-start;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 12px 0;
+}
+.kitContext bdi + bdi {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 12px;
+}
+.kitBody {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 26px;
+}
+.kitBody > * {
+  min-width: 0;
+}
+.kitPart {
+  display: grid;
+  grid-template-columns: auto 1fr 68px;
+  gap: 4px 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 9px;
+}
+.kitPart .pairPic {
+  height: 65px;
+  width: 74px;
+}
+.kitPart label,
+.kitSave label {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+.kit input {
+  width: 100%;
+  min-width: 0;
+  font: 600 16px Arial;
+  cursor: text;
+  padding-inline: 9px;
+}
+.kitStock {
+  grid-column: 2/-1;
+  color: var(--muted);
+  font-size: 13px;
+}
+.kitStock strong {
+  color: #142942;
+}
+.kitMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-block: 14px 10px;
+  background: #eef3fa;
+  padding: 3px;
+  border-radius: 10px;
+}
+.kitMode button {
+  background: none;
+  border-color: transparent;
+}
+.kitMode button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  border-color: #adc8ea;
+}
+.kitPrice {
+  font-size: 13px;
+  font-weight: 600;
+}
+.kitPrice input {
+  width: 43%;
+  direction: ltr;
+  text-align: center;
+}
+.kitResult {
+  background: #f0f6fd;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.kitResult h2 {
+  font-size: 16px;
+}
+.kitCompare > div {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1fr;
+  align-items: center;
+  gap: 10px;
+  text-align: end;
+  border-bottom: 1px solid #d8e3f0;
+  padding: 6px 0;
+}
+.kitCompare > div > span {
+  text-align: start;
+  color: var(--muted);
+}
+.kitCompare > div > bdi,
+.kitCompare strong[dir] {
+  font-family: Arial;
+  text-align: right;
+  font-size: 16px;
+}
+[dir="rtl"] .kitCompare > div > bdi,
+[dir="rtl"] .kitCompare strong[dir] {
+  text-align: left;
+}
+.kitCompare strong:last-child {
+  color: var(--blue);
+}
+.kitCompare i {
+  display: block;
+  background: #d7e4f2;
+  border-radius: 4px;
+  height: 6px;
+  margin-block: 5px;
+}
+.kitCompare i i {
+  background: #7a96b6;
+}
+.kitCompare strong:last-child i i {
+  background: var(--blue);
+}
+.kitDiff {
+  margin: 10px 0;
+  font-size: 14px;
+}
+.kitDiff strong {
+  font: 700 19px Arial;
+}
+.kitLimit {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: white;
+  font-size: 13px;
+}
+.kitLimit strong {
+  color: var(--blue);
+  font: 700 24px Arial;
+  vertical-align: middle;
+}
+.kitLimit span {
+  color: var(--muted);
+}
+.kitHistory {
+  margin-top: 12px;
+}
+.kitHistory p {
+  margin: 2px 0;
+  color: #203345;
+}
+.kitHistory bdi {
+  font-weight: bold;
+}
+.kit [role="alert"] {
+  color: #a92d1b;
+  margin: 6px 0;
+  font-weight: 600;
+}
+.kitSave {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+  align-items: end;
+}
+.kitSave label {
+  flex: 1;
+}
+.kit [role="status"] {
+  color: #006346;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.kitSaved {
+  margin-top: 15px;
+}
+.kitRow {
+  display: grid;
+  grid-template-columns: 1.45fr 1.2fr repeat(4, 1fr);
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin-top: 8px;
+  font-weight: 600;
+  align-items: center;
+}
+.kitRow button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 970px) {
+  .pairActions {
+    grid-column: 4;
+    grid-row: 1/3;
+  }
+  .kit {
+    padding: 0 14px 14px;
+  }
+  .kitBody {
+    gap: 12px;
+  }
+  .kitPart {
+    grid-template-columns: auto 1fr 56px;
+    gap: 4px 7px;
+    padding: 7px;
+  }
+  .kitPart .pairPic {
+    width: 56px;
+    height: 54px;
+  }
+  .kitResult {
+    padding: 12px;
+  }
+  .kitCompare > div {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .pairActions {
+    grid-column: 1/-1;
+    grid-row: auto;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 7px;
+  }
+  .basket article .pairActions button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .kit {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .kitHead {
+    padding: 6px 0;
+    gap: 3px;
+  }
+  .kitHead h2 {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .kitHead button {
+    font-size: 12px;
+    gap: 3px;
+    padding-inline: 7px;
+  }
+  .kitContext {
+    font-size: 11px;
+    gap: 5px;
+    padding: 9px 0;
+  }
+  .kitContext bdi + bdi {
+    padding-inline-start: 6px;
+  }
+  .kitBody {
+    grid-template-columns: 100%;
+  }
+  .kitPart {
+    font-size: 13px;
+    margin-bottom: 7px;
+  }
+  .kit small,
+  .kitStock {
+    font-size: 11px;
+  }
+  .kitMode {
+    margin-top: 10px;
+  }
+  .kitCompare > div {
+    gap: 5px;
+    padding: 5px 0;
+  }
+  .kitCompare > div > bdi,
+  .kitCompare strong[dir] {
+    font-size: 14px;
+  }
+  .kitLimit {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .kitSave label {
+    flex: 1 0 100%;
+  }
+  .kitSave .primary {
+    flex: 1;
+  }
+  .kitRow {
+    grid-template-columns: 1fr 1fr;
+    border-top: 2px solid var(--line);
+  }
+  .kitRow button {
+    padding-inline: 6px;
+  }
+  .kitSaved h2 {
+    font-size: 16px;
+  }
+}
+
+.kitDiff.loss strong {
+  color: #ab2f1a;
+}
+.kitDiff.gain strong {
+  color: #006647;
+}
+.kitRow small {
+  color: #344f66;
+}
+.kitHistory bdi {
+  color: #004b9d;
+}
+.kitContext bdi + bdi {
+  border: 0;
+  padding: 0;
+}
+.kitContext {
+  column-gap: 14px;
+}
+.kitHead {
+  scroll-margin-top: 66px;
+}
+.kit :is(button, input) {
+  scroll-margin-top: 72px;
+}
+@media (max-width: 760px) {
+  dialog.kit {
+    margin: 0;
+    inset: 0;
+    scroll-padding-top: 60px;
+  }
+  .kitContext {
+    gap: 4px 10px;
+  }
+  .kitPart .pairPic {
+    width: 62px;
+    height: 60px;
+  }
+  .kitPart strong {
+    font-size: 12px;
+  }
+  .basket > p {
+    font-size: 12px;
+    margin: 7px 0;
+  }
+  .basket article:has(.pairActions) {
+    gap: 7px 5px;
+    padding-block: 12px;
+  }
+  .basket article .pairPic {
+    height: 70px;
+  }
+}

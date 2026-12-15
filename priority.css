@@ -1,0 +1,498 @@
+.subnav.insightNav {
+  grid-template-columns: 1fr 1.3fr 1.2fr;
+}
+.comparePlan {
+  color: var(--blue);
+  margin-top: 14px;
+  width: 100%;
+  background: #eff6ff;
+}
+.prior,
+.prEditor {
+  overflow-wrap: anywhere;
+}
+.prior p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.prior small {
+  display: block;
+}
+.prFilters,
+.prHead,
+.prActions,
+.prItem,
+.prBreak > div,
+.prBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.prFilters {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prFilters label {
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  gap: 6px;
+}
+.prFilters input {
+  width: 18px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+.prFilters label:nth-child(2) {
+  margin-inline-end: auto;
+}
+.prMetrics {
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  padding: 14px 18px;
+  background: #eef5fe;
+  border-radius: 10px;
+  align-items: center;
+  gap: 8px;
+  color: #2a445e;
+}
+.prMetrics strong {
+  display: block;
+  font: 700 23px Arial;
+  color: #103b69;
+}
+.prMetrics button,
+.prActions button,
+.prFilters button,
+.prExport {
+  color: var(--blue);
+}
+.prNote,
+.prEmpty {
+  padding: 12px;
+  background: #f3f7fb;
+  border-radius: 8px;
+}
+.prGoal {
+  border: 1px solid #d6e1ed;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.prHead {
+  background: #f5f8fc;
+  padding: 10px 15px;
+}
+.prHead > span {
+  font: 700 16px Arial;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #005bc4;
+  color: white;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.prHead > div > strong {
+  font-size: 16px;
+}
+.prComplete {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #314f68;
+  font-size: 13px;
+}
+.prComplete strong {
+  color: #112d48;
+  font: 700 19px Arial;
+}
+.prActions {
+  gap: 6px;
+}
+.prActions button {
+  width: 44px;
+  padding: 4px;
+}
+.prLine {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.3fr;
+  align-items: center;
+  gap: 4px 28px;
+  padding: 11px 16px;
+  border-top: 1px solid #e2e9f0;
+  font-size: 13px;
+}
+.prItem bdi {
+  font-weight: bold;
+}
+.prItem .pairPic {
+  height: 52px;
+  width: 64px;
+}
+.prBreak > div {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.prBreak bdi {
+  color: var(--muted);
+  font-weight: 500;
+  direction: ltr;
+}
+.prBreak .prBar {
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 10px;
+  margin-top: 5px;
+}
+.prBar i {
+  height: 100%;
+  background: var(--blue);
+}
+.prBar i:nth-child(2) {
+  background: #00835d;
+}
+.prBar i:last-child {
+  background: repeating-linear-gradient(115deg, #fae3e0 0 4px, #cd5144 4px 6px);
+}
+.prValues {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.prValues strong {
+  display: block;
+  font: 700 17px Arial;
+  color: #15293c;
+  margin-top: 3px;
+}
+.prValues > div:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--blue);
+  margin-inline-end: 5px;
+}
+.prValues > div:nth-child(2):before {
+  background: #00835d;
+}
+.prValues > div:last-child:before {
+  background: #cd5144;
+}
+.prValues > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+.prValues bdi {
+  font-size: 13px;
+}
+.prior .prRed,
+.prior [role="alert"] {
+  color: #a42c1f;
+}
+.prGreen {
+  color: #00634a;
+}
+.prSource {
+  grid-column: 2/-1;
+}
+.prDifference {
+  padding: 5px 15px;
+  border-top: 1px solid var(--line);
+  text-align: end;
+}
+.prAudit {
+  border-top: 1px solid var(--line);
+  padding-block: 5px;
+}
+.prAudit summary {
+  min-height: 44px;
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.prEditor {
+  width: min(94vw, 560px);
+}
+.prEditor form {
+  display: grid;
+  gap: 12px;
+}
+.prEditor label {
+  display: grid;
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+  gap: 4px;
+}
+.prEditor input,
+.prEditor select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+}
+.prInputs {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 12px;
+}
+.prProduct {
+  grid-template-columns: minmax(0, 1fr) 95px;
+}
+.prVendor {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+.prVendor > .row {
+  padding: 12px;
+  background: #eef5fc;
+}
+.prNeed {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 0.7fr 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 13px;
+  border-top: 1px solid var(--line);
+}
+.prNeed > div:last-child {
+  text-align: end;
+}
+.prNeed bdi {
+  font-weight: bold;
+}
+@media (max-width: 960px) {
+  .prLine {
+    gap: 6px 14px;
+    grid-template-columns: 1.1fr 1fr 1.4fr;
+  }
+  .prItem .pairPic {
+    width: 48px;
+    height: 43px;
+  }
+  .prFilters label:nth-child(2) {
+    margin-inline-end: 0;
+  }
+  .prFilters button {
+    padding-inline: 7px;
+  }
+  .prHead {
+    gap: 7px;
+  }
+}
+@media (max-width: 760px) {
+  .prior .row {
+    gap: 7px;
+  }
+  .prior button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .prior h2 {
+    font-size: 16px;
+  }
+  .prior p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .prFilters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 6px;
+  }
+  .prFilters label {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .prMetrics {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 9px;
+    font-size: 11px;
+    text-align: center;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .prMetrics strong {
+    font-size: 19px;
+  }
+  .prSwitch {
+    grid-column: 1/-1;
+  }
+  .prHead {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    padding: 7px;
+    gap: 5px;
+  }
+  .prHead > span {
+    width: 25px;
+    height: 28px;
+    font-size: 13px;
+  }
+  .prHead > div > strong {
+    font-size: 13px;
+  }
+  .prActions {
+    gap: 1px;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .prActions button {
+    width: 40px;
+    padding: 3px;
+  }
+  .prComplete {
+    grid-column: 1/-1;
+    margin: 0;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .prLine {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    padding: 9px;
+    font-size: 11px;
+  }
+  .prItem {
+    gap: 6px;
+    grid-column: 1/-1;
+  }
+  .prItem small {
+    font-size: 11px;
+  }
+  .prItem .pairPic {
+    width: 43px;
+    height: 33px;
+  }
+  .prBreak,
+  .prValues,
+  .prSource {
+    grid-column: 1/-1;
+  }
+  .prBreak .prBar {
+    height: 8px;
+    margin-top: 2px;
+  }
+  .prValues strong {
+    font-size: 15px;
+  }
+  .prValues {
+    font-size: 11px;
+  }
+  .prHead small,
+  .prSource {
+    font-size: 11px;
+  }
+  .prGoal {
+    margin-bottom: 10px;
+  }
+  .prInputs {
+    gap: 6px;
+  }
+  .prProduct {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+  .prEditor input,
+  .prEditor select {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .prNeed {
+    grid-template-columns: 1fr 1.2fr;
+    font-size: 13px;
+  }
+  .prNeed > div:nth-child(2) {
+    text-align: end;
+  }
+  .prAudit summary {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+
+.prior .prNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  padding: 9px 14px;
+}
+.prNote strong {
+  font: 700 18px Arial;
+}
+.prior .prDifference {
+  font-size: 13px;
+  font-weight: 600;
+}
+.prDifference bdi {
+  font: 700 15px Arial;
+}
+.prExclusions {
+  background: #eef5fe;
+  margin-top: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  color: #16436e;
+  border-radius: 9px;
+}
+.prFilters input {
+  min-height: 18px;
+  flex-shrink: 0;
+}
+.prFilters label {
+  min-height: 44px;
+}
+dialog.prEditor {
+  margin: auto;
+}
+.prNeed > div:nth-child(2) small {
+  font-size: 13px;
+}
+.prSource bdi {
+  margin-inline-end: 10px;
+}
+.prior .prActions button {
+  min-width: 44px;
+}
+@media (max-width: 760px) {
+  .prior > .row:first-child > .row {
+    width: 100%;
+  }
+  .prior .prAdd {
+    flex: 1;
+  }
+  .prior .prNote {
+    font-size: 12px;
+  }
+  .prFilters label {
+    font-size: 12px;
+  }
+  .prEditor .prInputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  }
+  .prEditor .prProduct {
+    grid-template-columns: minmax(0, 1fr) 80px;
+  }
+  .prHead > div {
+    min-width: 0;
+  }
+  .prior .prActions button {
+    width: 44px;
+  }
+  .prSource {
+    font-size: 12px;
+  }
+}

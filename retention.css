@@ -1,0 +1,469 @@
+.speed {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 12px;
+}
+.spTop,
+.spSection,
+.spTools,
+.spPages,
+.spPicker,
+.spSection span,
+.spBar,
+.spCount,
+.spPending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.spTop,
+.spSection {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.spTop h2 svg,
+.spJump {
+  color: var(--blue);
+}
+.spIntro,
+.spNote,
+.spPolicy,
+.spSection span {
+  color: #486078;
+  font-size: 13px;
+}
+.spIntro {
+  margin: 5px 0 14px;
+}
+.spPicker {
+  width: max-content;
+  max-width: 100%;
+  border-radius: 10px;
+  background: #ecf2f9;
+  padding: 4px;
+  gap: 4px;
+}
+.spPicker button {
+  background: transparent;
+  color: #27445f;
+  border: 1px solid transparent;
+  min-width: 96px;
+}
+.spPicker button[aria-pressed="true"] {
+  background: #005bc4;
+  color: white;
+}
+.spSummary {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  border: 1px solid #dce7f3;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+.spSummary > div {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 6px;
+  padding: 18px 22px;
+  color: #193b59;
+}
+.spSummary > div:last-child {
+  border-inline-start: 1px solid #dce7f3;
+}
+.spSummary strong {
+  font: 700 28px/1.2 Arial;
+}
+.spSummary .spRate {
+  background: #103d68;
+  color: white;
+}
+.spRate strong {
+  font-size: 35px;
+}
+.spRate span:last-child {
+  color: #cfeaff;
+  font-size: 13px;
+}
+.speed .spNote {
+  margin: 9px 0 18px;
+}
+.spSection {
+  margin-bottom: 12px;
+}
+.spSection h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.spRow {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 2fr 0.65fr 20px;
+  gap: 18px;
+  align-items: center;
+  text-align: start;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 0;
+}
+.spLegend {
+  background: #eef4fb;
+  color: #324f69;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 8px 8px 0 0;
+}
+.spWeek {
+  border-bottom: 1px solid #e1e9f0;
+  min-height: 56px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.spWeek strong {
+  color: #005ab4;
+}
+.spWeek[aria-expanded="true"] {
+  background: #e9f3ff;
+}
+.spWeek[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.spWeek:focus-visible {
+  outline-offset: -3px;
+}
+.spTrack {
+  display: block;
+  flex: 1;
+  height: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e0eaf5;
+}
+.spTrack i {
+  display: block;
+  height: 100%;
+  background: #00846e;
+  border-radius: 8px;
+}
+.spTrack.waiting {
+  background: repeating-linear-gradient(135deg, #eef3f8 0 4px, #d0ddea 4px 6px);
+}
+.spBar bdi {
+  min-width: 84px;
+  text-align: center;
+  font-weight: 700;
+}
+.spPending {
+  font-weight: 600;
+}
+.spMobile {
+  display: none;
+}
+.spPolicy {
+  padding-top: 14px;
+  line-height: 1.8;
+}
+.spAudit {
+  padding: 14px;
+  background: #f4f8fc;
+  border-bottom: 1px solid #d7e3f1;
+}
+.spTools {
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.spTools label {
+  position: relative;
+}
+.spTools label svg {
+  position: absolute;
+  inset-inline-start: 10px;
+  color: #46627d;
+}
+.spTools input {
+  direction: inherit;
+  width: 250px;
+  padding-inline-start: 36px;
+}
+.spTools span {
+  margin-inline-start: auto;
+}
+.spPerson {
+  display: grid;
+  grid-template-columns: 0.7fr 1.4fr 1.4fr 1.2fr 1.2fr;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #dee8f3;
+  background: white;
+  font-size: 13px;
+}
+.spPerson > div {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+.spPerson > div bdi:first-of-type,
+.spPerson > strong {
+  font-weight: 700;
+  color: #163e66;
+}
+.spState {
+  background: #f0f3f7;
+  color: #394d62;
+  justify-self: start;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.spWon {
+  color: #00634b;
+  background: #def7ef;
+}
+.spWait {
+  color: #0e549c;
+  background: #e5f2ff;
+}
+.spPages {
+  justify-content: center;
+  margin-top: 12px;
+}
+.customerTable {
+  scroll-margin-top: 14px;
+}
+@media (max-width: 900px) {
+  .spRow {
+    gap: 10px;
+    padding: 10px;
+    grid-template-columns: 1.1fr 1fr 1.4fr 0.6fr 20px;
+  }
+  .spSummary > div {
+    padding: 14px;
+  }
+  .spBar bdi {
+    min-width: 70px;
+  }
+  .spPerson {
+    grid-template-columns: 0.8fr 1fr 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .spTop h2 {
+    font-size: 16px;
+  }
+  .spTop h2 svg,
+  .spJump svg {
+    display: none;
+  }
+  .spJump {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .spTop {
+    gap: 4px;
+  }
+  .spPicker {
+    width: 100%;
+  }
+  .spPicker button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .spSummary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .spSummary > div {
+    font-size: 13px;
+    padding: 11px;
+    gap: 5px;
+  }
+  .spSummary .spRate {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .spRate strong {
+    grid-area: 1/2/3/3;
+    font-size: 29px;
+  }
+  .spSummary > div:not(.spRate) strong {
+    font-size: 23px;
+  }
+  .spSummary small {
+    font-size: 12px;
+  }
+  .spIntro,
+  .speed .spNote {
+    line-height: 1.6;
+    margin: 7px 0 12px;
+  }
+  .spSection {
+    gap: 5px;
+  }
+  .spSection h3 {
+    font-size: 15px;
+  }
+  .spSection span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .spLegend,
+  .spTrack {
+    display: none;
+  }
+  .spWeek {
+    grid-template-columns: 1fr 1fr 18px;
+    gap: 6px 4px;
+    border-top: 1px solid #e1e9f0;
+    border-bottom: none;
+    padding: 12px 4px;
+    font-size: 13px;
+  }
+  .spWeek strong {
+    font-size: 13px;
+  }
+  .spWeek svg {
+    grid-area: 1/3/3/4;
+  }
+  .spBar {
+    grid-area: 1/2;
+    justify-content: flex-end;
+  }
+  .spBar bdi {
+    min-width: 0;
+    font-size: 14px;
+  }
+  .spCount,
+  .spPending {
+    font-size: 12px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .spMobile {
+    display: inline;
+    color: #4e637a;
+    font-weight: 500;
+  }
+  .spPending {
+    justify-content: flex-end;
+  }
+  .spTools label,
+  .spTools input {
+    width: 100%;
+    min-width: 0;
+  }
+  .spTools input {
+    font-size: 16px;
+  }
+  .spTools select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .spAudit {
+    padding: 10px;
+  }
+  .spPerson {
+    padding: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .spPerson > strong {
+    align-self: center;
+  }
+  .spPerson .spState {
+    grid-area: 1/2;
+    justify-self: end;
+    font-size: 12px;
+  }
+  .spPerson > div:nth-child(4) {
+    grid-column: 1/-1;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    border-top: 1px solid #dfebf4;
+    padding-top: 8px;
+  }
+  .spPerson > div:nth-child(4) span {
+    margin-inline-start: auto;
+  }
+  .spPolicy {
+    border-top: 1px solid #e2ebf3;
+  }
+}
+.spKey summary {
+  display: list-item;
+  color: #0059b4;
+  cursor: pointer;
+  padding-block: 9px;
+  min-height: 44px;
+}
+.spSuggest {
+  color: #164675;
+}
+.spWeek[aria-expanded="true"] {
+  box-shadow: inset 0 -2px #8cbcee;
+}
+.spWeek[aria-expanded="true"] svg {
+  color: #0059bb;
+}
+.spPerson small {
+  line-height: 1.6;
+}
+.customerTable .scroll {
+  scrollbar-width: thin;
+}
+@media (max-width: 680px) {
+  .spWeek {
+    padding-inline: 8px;
+  }
+  .spPerson > div:nth-child(4) {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .spTools select {
+    font-size: 14px;
+  }
+  .spTop h2 {
+    font-size: 15px;
+  }
+  .spSummary > div {
+    align-content: start;
+  }
+  .spJump {
+    padding-inline: 7px;
+  }
+}
+.spNote bdi,
+.spCount bdi,
+.spPerson > div bdi:last-of-type {
+  white-space: nowrap;
+}
+.spPerson > div bdi:first-of-type {
+  white-space: normal;
+}
+@media (max-width: 680px) {
+  .spWeek {
+    grid-template-columns: 1.22fr 1fr 16px;
+  }
+  .spMobile {
+    font-size: 12px;
+  }
+  .spSection span {
+    font-size: 11px;
+  }
+  .spSection h3 {
+    font-size: 14px;
+  }
+  .spNote {
+    font-size: 12px;
+  }
+  .spCount {
+    gap: 4px;
+  }
+}

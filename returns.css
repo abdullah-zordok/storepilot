@@ -1,0 +1,360 @@
+.rtHead,
+.rtChart > div,
+.rtReview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rtHead {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.rt h2,
+.rt p {
+  margin: 0;
+}
+.rt p,
+.rt small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rt p {
+  margin-block: 12px;
+}
+.rt section {
+  overflow-wrap: anywhere;
+}
+.rtGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 36px;
+  margin-top: 20px;
+}
+.rtGrid > * {
+  min-width: 0;
+}
+.rtProduct {
+  background: #f1f6fc;
+  padding: 20px;
+  border-radius: 12px;
+}
+.rtProduct .countImage {
+  width: 100px;
+  height: 73px;
+}
+.rtNumbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 18px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rtNumbers div + div {
+  border-inline-start: 1px solid #cddceb;
+}
+.rtNumbers strong,
+.rt small,
+.rt progress {
+  display: block;
+}
+.rtNumbers strong {
+  font: 700 21px Arial;
+  color: #122a44;
+  margin-top: 5px;
+}
+.rtChart {
+  background: white;
+  border-radius: 9px;
+  padding: 12px 16px;
+  margin-bottom: 9px;
+}
+.rtChart > div {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rtChart > div + div {
+  margin-top: 5px;
+}
+.rtChart strong {
+  color: #14253c;
+  font: 700 17px Arial;
+}
+.rtChart span:first-child {
+  min-width: 76px;
+  display: flex;
+  justify-content: space-between;
+}
+.rtChart i {
+  height: 9px;
+  background: #ecf1f7;
+  flex: 1;
+  border-radius: 10px;
+  display: block;
+}
+.rtChart i i {
+  background: #7594b4;
+}
+.rtChart div:last-child i i {
+  background: var(--blue);
+}
+.rtChart > div > strong {
+  min-width: 45px;
+  text-align: end;
+}
+.rtAction {
+  padding-inline-end: 20px;
+}
+.rtFields {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.rtFields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.rtFields input,
+.rtFields select {
+  width: 100%;
+  min-width: 0;
+}
+.rtFields input {
+  font-size: 17px;
+}
+.rtCheck {
+  cursor: pointer;
+  font-weight: 600;
+}
+.rtCheck input {
+  width: 19px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+.rtAction .row {
+  margin-top: 18px;
+}
+.rtReview {
+  justify-content: flex-start;
+  padding: 16px;
+  background: #f2f6fb;
+  margin-block: 16px;
+  border-radius: 9px;
+}
+.rtReview strong {
+  font: 700 28px Arial;
+}
+.rt article {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  gap: 12px;
+  font-weight: 600;
+}
+.rt article:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.rt progress {
+  accent-color: var(--blue);
+  max-width: 100%;
+  height: 10px;
+}
+.rt .minus,
+.rt [role="alert"] {
+  color: #ac311f;
+}
+.rt .plus,
+.rtSaved h2 {
+  color: #006b4b;
+}
+.rt article strong {
+  font: 700 19px Arial;
+}
+.rtLog select {
+  max-width: 192px;
+}
+.rtLog .row {
+  flex-wrap: wrap;
+}
+.rtHead label {
+  min-width: 0;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.rtHead select {
+  min-width: 0;
+}
+.batchReturn {
+  color: var(--blue);
+}
+@media (max-width: 940px) {
+  .rtGrid {
+    gap: 15px;
+  }
+  .rtProduct {
+    padding: 13px;
+  }
+  .rtAction {
+    padding: 0;
+  }
+  .rtHead label {
+    width: 100%;
+  }
+  .rtHead label select {
+    flex: 1;
+  }
+  .rtGrid .countItem {
+    gap: 10px;
+  }
+  .rtProduct .countImage {
+    width: 74px;
+    height: 60px;
+  }
+  .rtFields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rtFields select {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .subnav:has(button:nth-child(5)) {
+    grid-template-columns: 1fr 1.3fr 1.1fr 0.8fr 1fr;
+  }
+  .rtGrid {
+    grid-template-columns: 100%;
+    margin-top: 12px;
+  }
+  .rtHead {
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+  .rtHead label {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .rtHead label select {
+    width: 100%;
+    font-size: 12px;
+  }
+  .rtProduct {
+    padding: 11px;
+  }
+  .rtNumbers {
+    margin: 12px 0;
+    font-size: 12px;
+  }
+  .rtNumbers strong {
+    font-size: 17px;
+  }
+  .rtChart {
+    padding: 8px 10px;
+  }
+  .rtProduct small,
+  .rt article small {
+    font-size: 11px;
+  }
+  .rt article {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .rtOpen article {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .rtOpen article button {
+    grid-column: 1/-1;
+  }
+  .rtOpen progress {
+    width: 96px;
+  }
+  .rtFields {
+    margin: 8px 0;
+    grid-template-columns: 1fr 1.32fr;
+  }
+  .rtAction .row {
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .rt .primary {
+    flex: 1;
+  }
+  .rtLog .row {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .rtLog select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .rtLog select:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .rt h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 940px) {
+  table:has(.batchReturn),
+  table:has(.batchReturn) tbody {
+    display: block;
+  }
+  table:has(.batchReturn) thead {
+    display: none;
+  }
+  tr:has(.batchReturn) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+    padding: 14px;
+    border-top: 1px solid var(--line);
+    align-items: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  tr:has(.batchReturn) td {
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  tr:has(.batchReturn) td:first-child {
+    grid-column: 1/-1;
+    color: var(--muted);
+    font-size: 12px;
+    direction: ltr;
+    text-align: match-parent;
+  }
+  tr:has(.batchReturn) td:nth-child(2) {
+    display: none;
+  }
+  tr:has(.batchReturn) td:nth-child(4):before {
+    content: "Received · ";
+  }
+  [dir="rtl"] tr:has(.batchReturn) td:nth-child(4):before {
+    content: "المستلم · ";
+  }
+  tr:has(.batchReturn) td:nth-child(3) {
+    font-weight: bold;
+  }
+}
+@media (max-width: 700px) {
+  .countOrigin dl:has(div:nth-child(5)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .countOrigin dl:has(div:nth-child(5)) > div:nth-child(2) {
+    border: 0;
+  }
+}

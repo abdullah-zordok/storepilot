@@ -1,0 +1,371 @@
+.moreNav,
+.filterHint {
+  display: none;
+}
+.basketLink {
+  color: var(--blue);
+  margin-block: 0 18px;
+  width: 100%;
+  background: #eef6ff;
+  border-color: #c9dff7;
+}
+.basketLink svg:last-child {
+  margin-inline-start: auto;
+}
+.insightNav {
+  grid-template-columns: 1fr 1fr;
+}
+.basket,
+.pairSheet {
+  overflow-wrap: anywhere;
+}
+.pairFilters label {
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+}
+.pairFilters select {
+  max-width: 245px;
+  min-width: 0;
+}
+.pairScope {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #edf5fe;
+  color: #153956;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pairScope strong {
+  font: bold 20px Arial;
+  color: var(--blue);
+}
+.pairScope bdi {
+  margin-inline-start: auto;
+  font-weight: bold;
+}
+.basket article {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 18px minmax(0, 1fr) minmax(160px, 0.9fr)
+    auto;
+  gap: 22px;
+  align-items: center;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.basket article:last-of-type {
+  border-bottom: none;
+}
+.basket article > svg {
+  color: #63809f;
+}
+.basket article button {
+  color: var(--blue);
+}
+.pairItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pairPic {
+  width: 80px;
+  height: 72px;
+  background: #edf4fc;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.pairPic svg {
+  width: 100%;
+  height: 100%;
+}
+.basket small,
+.pairItem span {
+  display: block;
+}
+.pairRate > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 10px;
+}
+.pairRate strong {
+  font: 700 20px Arial;
+  color: #044d9f;
+}
+.pairTrack {
+  margin-block: 7px;
+  border-radius: 8px;
+  background: #dae7f4;
+  height: 8px;
+}
+.pairTrack i {
+  display: block;
+  background: var(--blue);
+  border-radius: 8px;
+  height: 100%;
+}
+.pairSheet {
+  width: min(850px, 95vw);
+  max-height: 88dvh;
+  margin: auto;
+}
+.pairSheet > .row:first-child {
+  position: sticky;
+  top: -24px;
+  z-index: 1;
+  background: white;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.pairBalances {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.pairBalances .pairItem {
+  padding: 12px;
+  background: #f2f7fc;
+  border-radius: 10px;
+}
+.available,
+.emptyStock {
+  font-size: 12px;
+  font-weight: 600;
+  color: #00694d;
+}
+.emptyStock {
+  color: #ae321f;
+}
+.pairOrder {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.pairOrder > :not(:first-child) {
+  text-align: center;
+}
+.pairOrder small {
+  width: fit-content;
+}
+@media (max-width: 970px) {
+  .basket article {
+    gap: 12px;
+    grid-template-columns: 1fr 20px 1fr auto;
+  }
+  .pairRate {
+    grid-column: 1/4;
+  }
+  .basket article button {
+    grid-column: 4;
+    grid-row: 1/3;
+  }
+  .pairPic {
+    width: 68px;
+    height: 60px;
+  }
+}
+@media (max-width: 830px) {
+  .bar nav {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1.1fr 1fr 0.95fr;
+    gap: 0;
+  }
+  .bar nav button {
+    border: 0;
+    gap: 3px;
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+  .bar nav .moreNav {
+    display: flex;
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .bar nav [data-page="import"] {
+    grid-row: 1;
+    grid-column: 4;
+    color: var(--blue);
+  }
+  .bar
+    nav[data-open="false"]
+    button:is(
+      [data-page="insights"],
+      [data-page="reports"],
+      [data-page="alerts"],
+      [data-page="customers"]
+    ) {
+    display: none;
+  }
+  .bar nav[data-open="true"] {
+    grid-template-columns: repeat(20, 1fr);
+  }
+  .bar nav[data-open="true"] button {
+    grid-column: span 4;
+  }
+  .bar nav[data-open="true"] [data-page="import"] {
+    grid-column: 13/17;
+  }
+  .bar nav[data-open="true"] .moreNav {
+    grid-column: 17/21;
+  }
+  .bar
+    nav[data-open="true"]
+    button:is(
+      [data-page="insights"],
+      [data-page="reports"],
+      [data-page="alerts"],
+      [data-page="customers"]
+    ) {
+    grid-column: span 5;
+    background: #f2f7fc;
+  }
+}
+@media (max-width: 760px) {
+  main:not(:has(.countPage)) .controls label {
+    display: grid;
+    gap: 2px;
+  }
+  main:not(:has(.countPage)) .controls label svg {
+    bottom: 13px;
+    top: auto;
+  }
+  main:not(:has(.countPage)) .filterHint {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .controls .dateButton {
+    min-height: 40px;
+    border: 1px solid #d6e4f3;
+    background: #edf5ff;
+    border-radius: 8px;
+  }
+  .pairFilters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 6px;
+  }
+  .pairFilters label {
+    display: grid;
+    gap: 3px;
+  }
+  .pairFilters select {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .pairFilters button,
+  .pairSheet button {
+    padding-inline: 9px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .basket p {
+    line-height: 1.65;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .pairScope {
+    font-size: 12px;
+    gap: 5px;
+    padding: 8px;
+  }
+  .pairScope strong {
+    font-size: 16px;
+  }
+  .pairScope bdi {
+    display: none;
+  }
+  .basket article {
+    grid-template-columns: 1fr 18px 1fr;
+    gap: 12px 5px;
+    align-items: start;
+  }
+  .basket article > svg {
+    margin-top: 28px;
+  }
+  .basket article .pairItem {
+    display: block;
+    font-size: 12px;
+  }
+  .basket article .pairPic {
+    width: 100%;
+    height: 78px;
+    margin-bottom: 5px;
+  }
+  .basket article button {
+    grid-row: auto;
+    grid-column: 1/-1;
+  }
+  .pairRate strong {
+    font-size: 18px;
+  }
+  .pairTrack {
+    margin: 4px 0;
+  }
+  .pairSheet > .row:first-child {
+    top: -14px;
+    gap: 4px;
+  }
+  .pairSheet h2 {
+    font-size: 14px;
+  }
+  .pairBalances {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .pairBalances .pairItem {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pairOrder {
+    font-size: 12px;
+  }
+}
+
+.pairScope bdi {
+  margin-inline-start: 0;
+}
+[dir="rtl"] .pairScope bdi {
+  margin-right: auto;
+}
+[dir="ltr"] .pairScope bdi {
+  margin-left: auto;
+}
+.pairRate small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pairSheet .pairOrder bdi {
+  font-weight: 600;
+}
+.pairSheet .pairOrder strong {
+  font-size: 15px;
+}
+@media (max-width: 760px) {
+  .pairFilters label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pairOrder small {
+    font-size: 11px;
+  }
+  .pairSheet .pairOrder strong {
+    font-size: 13px;
+  }
+}

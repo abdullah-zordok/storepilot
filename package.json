@@ -1,0 +1,27 @@
+{
+  "name": "storepilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4720 --strictPort",
+    "build": "tsc && vite build",
+    "test": "node --test qa/domain.mjs qa/increase.mjs qa/shipment.mjs qa/margin.mjs qa/retention.mjs qa/nextOrder.mjs",
+    "verify": "npm test && npm run build && node qa/smoke.mjs"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "papaparse": "^5.5.3",
+    "lucide-react": "^0.545.0",
+    "@fontsource-variable/noto-sans-arabic": "^5"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/papaparse": "^5",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "playwright": "^1.55",
+    "prettier": "^3"
+  }
+}

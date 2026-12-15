@@ -1,0 +1,331 @@
+.marginLab {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 12px;
+}
+.mlHead,
+.mlAnswer,
+.mlQuoteTitle,
+.mlCheck,
+.mlAssumptions > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mlHead,
+.mlAnswer,
+.mlAssumptions > div {
+  justify-content: space-between;
+}
+.marginLab p {
+  font-size: 13px;
+  margin: 9px 0 14px;
+}
+.marginLab .simulate {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  gap: 14px 20px;
+}
+.mlFields,
+.simulate > p {
+  grid-column: 1/-1;
+}
+.mlFields,
+.mlAssumptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.mlFields label {
+  display: grid;
+  font-size: 13px;
+  gap: 6px;
+  font-weight: 600;
+  min-width: 0;
+}
+.mlFields input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.mlFields [aria-invalid="true"] {
+  border-color: #a5361e;
+}
+.mlGoal {
+  color: #0054ad;
+}
+.mlGoal input {
+  border-color: #5594d8;
+}
+.mlQuote,
+.mlImpact {
+  border-radius: 12px;
+  padding: 16px 20px;
+  min-width: 0;
+}
+.mlQuote {
+  background: #ecf5ff;
+  color: #123c69;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+}
+.mlQuoteTitle,
+.mlCheck {
+  font-weight: 700;
+}
+.mlMin {
+  font: 700 34px/1.25 Arial;
+  color: #004caa;
+}
+.mlCheck {
+  color: #006347;
+}
+.mlProof,
+.mlDelta,
+.mlApplied,
+.mlAssumptions {
+  font-size: 13px;
+}
+.mlDelta,
+.mlApplied {
+  border-top: 1px solid #c2d9ee;
+  padding-top: 8px;
+}
+.marginLab [role="alert"],
+.marginLab .mlNotice {
+  background: #fff0ec;
+  color: #962b1c;
+  border-radius: 7px;
+  margin: 0;
+  padding: 9px;
+}
+.mlImpact {
+  border: 1px solid #dee7ef;
+  display: grid;
+  gap: 12px;
+}
+.mlImpact .impact {
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+}
+.mlImpact .impact strong {
+  font-size: 19px;
+}
+.mlImpact .barRow {
+  margin-top: 9px;
+}
+.mlAssumptions {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 20px;
+  padding-top: 9px;
+  border-top: 1px solid #e2e9ef;
+  color: #425a72;
+}
+.mlAssumptions bdi {
+  font-weight: 700;
+  color: #173a5b;
+}
+.marginLab .simulation {
+  margin: 16px 0 8px;
+  border: 1px solid #d9e3ef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.marginLab .simulation table {
+  table-layout: fixed;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+.marginLab .simulation th {
+  position: static;
+}
+.marginLab .simulation th,
+.marginLab .simulation td {
+  padding: 10px 14px;
+  text-align: end;
+}
+.marginLab .simulation th:first-child {
+  text-align: start;
+}
+.marginLab .simulation thead th {
+  border: 0;
+}
+.marginLab .simulation tbody tr {
+  background: white;
+  color: #203449;
+}
+.marginLab .simulation td:last-child {
+  background: #eff7ff;
+  color: #004eae;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .marginLab .simulate {
+    grid-template-columns: 1fr;
+  }
+  .mlImpact .barRow {
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .mlHead h2 {
+    font-size: 16px;
+  }
+  .mlReset {
+    font-size: 12px;
+  }
+  .mlFields {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mlGoal {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr 100px;
+  }
+  .mlFields input {
+    padding-inline: 9px;
+  }
+  .mlQuote,
+  .mlImpact {
+    padding: 12px;
+  }
+  .mlMin {
+    font-size: 26px;
+  }
+  .mlQuote,
+  .mlImpact {
+    gap: 7px;
+  }
+  .mlAssumptions {
+    font-size: 12px;
+    gap: 5px 10px;
+  }
+  .mlAssumptions > div {
+    gap: 4px;
+  }
+  .marginLab .simulation th,
+  .marginLab .simulation td {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  .marginLab .simulation table {
+    font-size: 12px;
+  }
+  .mlImpact .impact strong {
+    font-size: 17px;
+  }
+  .marginLab .simulate {
+    gap: 10px;
+  }
+  .mlApply {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+}
+.mlHead h2 {
+  flex-wrap: wrap;
+}
+.mlFields label {
+  align-content: end;
+}
+.mlImpact .impact .barRow b {
+  min-width: 0;
+}
+.marginLab .mlAssumptions > div {
+  border-bottom: 1px solid #edf1f7;
+  padding-bottom: 3px;
+}
+.mlQuote .mlMin {
+  min-width: 0;
+}
+.marginLab .simulation td,
+.marginLab .simulation th {
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .mlHead .mlReset span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mlHead h2 {
+    flex: 1;
+  }
+  .mlHead .mlReset {
+    padding: 8px;
+    min-width: 44px;
+  }
+  .marginLab p {
+    margin: 5px 0 10px;
+    line-height: 1.6;
+  }
+  .marginLab .mlFields {
+    gap: 6px;
+  }
+  .mlFields label {
+    gap: 4px;
+  }
+  .mlProof,
+  .mlDelta {
+    font-size: 12px;
+  }
+  .mlQuote .mlMin {
+    font-size: 24px;
+  }
+  .mlQuote .mlApply {
+    font-size: 12px;
+  }
+  .mlAssumptions > div {
+    display: grid;
+    gap: 0;
+  }
+  .mlAssumptions bdi {
+    direction: inherit;
+  }
+  .marginLab .simulation {
+    margin-top: 10px;
+  }
+  .marginLab .simulation th,
+  .marginLab .simulation td {
+    padding: 7px 3px;
+  }
+}
+.marginLab .mlImpact .impact .barRow {
+  grid-template-columns: 46px minmax(20px, 1fr) 100px;
+}
+.mlImpact .impact .barRow b {
+  justify-content: flex-end;
+}
+.mlImpact .impact .barRow small {
+  white-space: nowrap;
+}
+.marginLab .simulation tbody tr:nth-child(2) {
+  color: #203449;
+  background: white;
+}
+.marginLab .simulation thead th:last-child {
+  background: #deedff;
+  color: #004eae;
+}
+.marginLab .simulation td[data-case="history"] {
+  background: white;
+  color: #203449;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .marginLab .mlImpact .impact .barRow {
+    grid-template-columns: 44px minmax(18px, 1fr) 82px;
+  }
+  .mlImpact .impact .barRow b {
+    font-size: 13px;
+  }
+  .mlImpact .impact .barRow {
+    gap: 5px;
+  }
+}

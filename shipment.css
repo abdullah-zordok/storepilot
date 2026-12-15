@@ -1,0 +1,400 @@
+.ship {
+  scroll-margin-top: 14px;
+  outline: none;
+  font-size: 14px;
+  color: #213951;
+}
+.shipHead,
+.shipBand,
+.shipBase,
+.shipDate,
+.shipButtons,
+.shipOmit,
+.shipTotals,
+.shipLot,
+.shipSources > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.shipLot,
+.shipHint {
+  color: #0057b8;
+  font-weight: 600;
+}
+.shipLot {
+  background: #f1f7ff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 8px 0;
+  font-size: 14px;
+  color: #244565;
+}
+.shipLot button,
+.shipHead button,
+.shipBand b,
+.shipTotals button {
+  margin-inline-start: auto;
+}
+.shipHead h2 {
+  margin: 0;
+}
+.shipHead {
+  margin-bottom: 16px;
+}
+.shipBand {
+  background: #113c66;
+  color: white;
+  border-radius: 12px 12px 0 0;
+  padding: 14px 18px;
+}
+.shipBand b {
+  background: #d9f7f2;
+  color: #06564b;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.shipSetup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #d5e0ec;
+  border-radius: 0 0 12px 12px;
+}
+.shipSetup > div {
+  padding: 18px 22px;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 10px;
+}
+.shipSetup > div + div {
+  border-inline-start: 1px solid #d5e0ec;
+}
+.shipStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.shipStats > div {
+  background: #f2f6fb;
+  border-radius: 9px;
+  text-align: center;
+  padding: 8px 4px;
+}
+.shipStats strong {
+  display: block;
+  font: 700 24px/1.4 Arial;
+  color: #15436c;
+}
+.shipStats > div:last-child {
+  background: #e4f1ff;
+  color: #0053ae;
+}
+.shipBase,
+.shipDate,
+.shipOmit {
+  font-weight: 600;
+}
+.shipBase svg {
+  width: 18px;
+}
+.shipBase bdi {
+  font: 700 16px Arial;
+}
+.shipDate {
+  justify-content: space-between;
+}
+.shipDate input {
+  font: 16px Arial;
+  max-width: 100%;
+  min-height: 44px;
+}
+.shipButtons button {
+  color: #0058b7;
+  font-size: 13px;
+  min-height: 44px;
+}
+.shipOmit {
+  min-height: 38px;
+  cursor: pointer;
+}
+.shipOmit input {
+  width: 20px;
+  height: 20px;
+  accent-color: #005abb;
+  margin: 0;
+}
+.shipTotals {
+  margin: 16px 0 0;
+  gap: 10px;
+}
+.shipTotals span:first-child {
+  font-weight: 700;
+  margin-inline-end: 12px;
+}
+.shipTotals bdi,
+.shipGoal strong[dir] {
+  font: 700 18px Arial;
+  display: inline-block;
+  margin: 0 4px;
+}
+.shipTotals span:not(:first-child),
+.shipGap > bdi {
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.shipLoss,
+.shipStale,
+.ship [role="alert"] {
+  color: #a63420;
+  background: #fff1ed;
+}
+.shipGain {
+  color: #006749;
+  background: #e0f7ed;
+}
+.shipStale,
+.ship [role="alert"] {
+  padding: 9px;
+}
+.shipGoal {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 2.2fr;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid #dae5f0;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.shipName,
+.shipGap,
+.shipCovers,
+.shipSources {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+.shipName strong {
+  font-size: 16px;
+}
+.shipGoal strong[dir] {
+  margin: 0;
+}
+.shipGap,
+.shipCovers,
+.shipSources {
+  font-size: 13px;
+}
+.shipSources {
+  justify-items: stretch;
+}
+.shipSources > div {
+  justify-content: space-between;
+  border-radius: 6px;
+  background: #f2f6fa;
+  padding: 7px;
+}
+.shipSources bdi {
+  font-weight: 700;
+  color: #143f6b;
+}
+@media (max-width: 970px) {
+  .shipSetup > div {
+    padding: 14px;
+  }
+  .shipGoal {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .shipSources {
+    grid-column: 1/-1;
+  }
+  .shipButtons {
+    gap: 5px;
+  }
+  .shipButtons button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 740px) {
+  .shipSetup {
+    grid-template-columns: 1fr;
+  }
+  .shipSetup > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid #d5e0ec;
+  }
+  .shipSetup > div {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .ship,
+  .shipLot {
+    font-size: 13px;
+  }
+  .shipHead h2 {
+    font-size: 16px;
+  }
+  .shipHead {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .shipHead button,
+  .shipButtons button,
+  .shipBand b {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .shipBand {
+    padding: 10px;
+    gap: 6px;
+  }
+  .shipBand span {
+    order: 3;
+    width: 100%;
+  }
+  .shipStats strong {
+    font-size: 20px;
+  }
+  .shipStats > div {
+    padding: 4px;
+  }
+  .shipDate input {
+    width: 150px;
+  }
+  .shipTotals {
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .shipTotals button,
+  .shipLot button {
+    width: 100%;
+  }
+  .shipTotals span:first-child {
+    width: 100%;
+  }
+  .shipGoal {
+    grid-template-columns: 1fr 1fr;
+    padding: 10px;
+    gap: 7px;
+  }
+  .shipName {
+    display: flex;
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .shipName strong {
+    font-size: 14px;
+  }
+  .shipGap > bdi {
+    padding: 2px 6px;
+  }
+  .shipSources > div {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .shipTotals bdi,
+  .shipGoal strong[dir] {
+    font-size: 16px;
+  }
+  .shipSources bdi {
+    font-size: 12px;
+  }
+  .shipCovers {
+    align-self: start;
+  }
+  .shipBase bdi {
+    font-size: 14px;
+  }
+}
+.shipBase span {
+  display: grid;
+  font-size: 12px;
+  gap: 4px;
+}
+.shipBase .shipNew {
+  color: #0057b8;
+}
+.shipBase {
+  justify-content: space-around;
+}
+.shipRedistributed {
+  color: #134b8a;
+}
+.shipDate [aria-invalid="true"] {
+  border-color: #aa372b;
+}
+.shipDate [disabled] {
+  color: transparent;
+}
+.ship button:focus-visible,
+.shipOpen:focus-visible {
+  outline: 3px solid #0272c9;
+  outline-offset: 3px;
+}
+@media (max-width: 740px) {
+  .shipHead button {
+    min-height: 44px;
+  }
+  .shipDate input {
+    min-height: 44px;
+  }
+  .shipSetup > div {
+    padding: 8px 10px;
+  }
+  .shipGoal {
+    position: relative;
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .shipGoal .shipName {
+    padding-inline-end: 102px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .shipGap > bdi {
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 8px;
+  }
+  .shipGap,
+  .shipCovers {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .shipSources {
+    gap: 3px;
+  }
+  .shipSources > div {
+    padding: 4px;
+  }
+  .shipTotals button {
+    min-height: 42px;
+  }
+  .shipBase bdi {
+    font-size: 13px;
+  }
+  .shipBase {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+}
+.shipDate input {
+  width: 164px;
+  min-width: 150px;
+}
+@media (max-width: 740px) {
+  .shipDate input {
+    width: 150px;
+  }
+
+  .shipName > bdi {
+    font-size: 12px;
+  }
+  .shipGap > bdi {
+    font-size: 12px;
+  }
+}

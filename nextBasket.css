@@ -1,0 +1,240 @@
+.nbTabs,
+.nbTotals,
+.nbTrace > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.nbTabs {
+  border-bottom: 1px solid #dbe5ed;
+  gap: 4px;
+  margin-block: 10px;
+}
+.nbTabs button {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 12px;
+  min-height: 44px;
+  color: #46617a;
+}
+.nbTabs [aria-pressed="true"] {
+  color: var(--blue);
+  border-color: currentColor;
+}
+.nb {
+  margin-top: 14px;
+}
+.nbSelect {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+}
+.nbSelect select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  color: #134873;
+}
+.nbTotals {
+  background: #113d64;
+  color: white;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-block: 14px;
+  justify-content: space-between;
+}
+.nbGrid,
+.nbOutcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.nbGrid h3,
+.nbTrace h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.nb p,
+.nbTrace {
+  font-size: 13px;
+  color: #465f76;
+  line-height: 1.65;
+  margin: 6px 0 10px;
+}
+.nbOutcomes {
+  gap: 6px;
+}
+.nb button {
+  min-height: 44px;
+}
+.nbOutcomes button,
+.nbRank {
+  display: flex;
+  text-align: start;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d9e5ee;
+  padding: 9px;
+  color: #163d5d;
+  white-space: normal;
+}
+.nbOutcomes button {
+  grid-column: span 2;
+}
+.nbOutcomes button:nth-child(-n + 2) {
+  grid-column: span 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  background: #edf6ff;
+  border-color: #cce1f5;
+  color: #144f85;
+}
+.nbOutcomes button:nth-child(2) {
+  background: #ecf9f6;
+  color: #10665e;
+  border-color: #c6e5dc;
+}
+.nbOutcomes strong {
+  font-size: 22px;
+  text-align: match-parent;
+}
+.nbOutcomes span {
+  flex: 1;
+}
+.nb button:disabled {
+  opacity: 1;
+  color: #5a6e81;
+  background: #f5f8fa;
+}
+.nb button:disabled svg {
+  visibility: hidden;
+}
+.nb svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.nbRank {
+  width: 100%;
+  margin-top: 5px;
+  border-color: transparent;
+  border-bottom-color: #dde6ed;
+  border-radius: 0;
+}
+.nbRank span {
+  flex: 1;
+}
+.nbRank i {
+  display: block;
+  width: 30%;
+  background: #e1eaf3;
+  height: 7px;
+  border-radius: 8px;
+}
+.nbRank i i {
+  background: #098676;
+}
+.nb button[aria-expanded="true"],
+.nb button:enabled:hover {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.nbCheck {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.nbCheck input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.nbAll {
+  margin-top: 10px;
+  color: var(--blue);
+}
+.nbTrace > div {
+  justify-content: space-between;
+}
+.nbTrace {
+  background: #edf5fc;
+  padding: 13px;
+  border-radius: 10px;
+}
+.nbTrace article {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  margin-block: 8px;
+}
+.nbTrace bdi {
+  font-weight: 700;
+  color: #124169;
+}
+@media (max-width: 900px) {
+  .nbGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .nbTabs button {
+    flex: 1;
+    padding: 6px;
+    font-size: 13px;
+  }
+  .nbSelect {
+    display: grid;
+    gap: 4px;
+  }
+  .nbTotals {
+    display: grid;
+    gap: 4px;
+  }
+  .nbTrace article {
+    grid-template-columns: 1fr;
+  }
+  .nbRank i {
+    width: 18%;
+  }
+  .nbOutcomes button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .nbTabs {
+    flex-wrap: nowrap;
+  }
+  .nbOutcomes strong {
+    font-size: 20px;
+  }
+}
+.nbTrace {
+  scroll-margin-top: 12px;
+}
+.nbTrace:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.nb button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 900px) {
+  .nbOutcomes button:disabled:nth-child(n + 3) {
+    min-height: 30px;
+    padding: 4px 9px;
+    border: 0;
+  }
+  .nbOutcomes button:disabled:nth-child(n + 3) svg {
+    display: none;
+  }
+  .nbGrid {
+    gap: 6px;
+  }
+}
