@@ -1,3 +1,4 @@
+import { CloudReports } from "./CloudReports";
 import { ReturnSpeed } from "./ReturnSpeed";
 import { visits } from "./retention";
 import { UnitSimulation } from "./UnitSimulation";
@@ -637,6 +638,19 @@ function App() {
             </div>
           )}
         </div>
+        <CloudReports
+          ready={!busy}
+          scope={{
+            demo,
+            currency,
+            days: day ? 1 : period,
+            start: day || dates[0],
+            all,
+            lines,
+          }}
+          t={t}
+          fmt={fmt}
+        />
         {custom && page !== "import" && page !== "count" && (
           <DateRange
             key={scope + end + period}

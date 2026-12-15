@@ -1,0 +1,194 @@
+import { useEffect, useState } from "react";
+import type { SavedReport } from "./reportSchema.ts";
+import { mountCloud } from "./cloud/client.ts";
+import { captureReport, type Scope, type Selection } from "./reportData.ts";
+import type { T } from "./ui";
+const key = "storepilot:restored-report:v1";
+let latest: Scope | null = null;
+let mounted = false;
+const tr: T = (a, b) =>
+  document.documentElement.lang.startsWith("ar") ? a : b;
+function choose(s: Scope) {
+  return new Promise<Selection>((resolve, reject) => {
+    const dialog = document.createElement("dialog");
+    dialog.style.cssText =
+      "margin:auto;width:min(420px,92vw);max-height:85dvh;overflow:auto";
+    dialog.setAttribute("aria-labelledby", "pick-report");
+    const title = document.createElement("h2");
+    title.id = "pick-report";
+    title.textContent = tr("اختر ما تريد حفظه", "Choose reports to save");
+    const note = document.createElement("p");
+    note.textContent = [
+      s.demo
+        ? tr(
+            "عينة تجريبية · مجاميع أسبوعية حسب الصنف",
+            "Demo · weekly item totals",
+          )
+        : tr("ملف محلي · مجاميع المتجر فقط", "Local file · store totals only"),
+      s.currency,
+      s.days + " " + tr("يوم", "days"),
+    ].join(" · ");
+    const privacy = document.createElement("p");
+    privacy.textContent = tr(
+      "لن تُرسل الملفات أو الأسماء أو المعرّفات. المخزون من المصدر قبل الحركات المحلية. اختيارك يستبدل التقارير المحفوظة.",
+      "Files, names and identifiers stay local. Stock uses source balances before local movements. This replaces the saved reports.",
+    );
+    dialog.append(title, note, privacy);
+    for (const [value, label] of [
+      ["sales", tr("حفظ ملخص المبيعات", "Save sales summary")],
+      ["stock", tr("حفظ ملخص المخزون", "Save stock summary")],
+      ["both", tr("حفظ التقريرين", "Save both reports")],
+      ["", tr("إلغاء", "Cancel")],
+    ] as const) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.style.cssText =
+        "display:block;width:100%;margin-top:9px;min-height:44px";
+      button.onclick = () => dialog.close(value);
+      dialog.append(button);
+    }
+    dialog.onclose = () => {
+      dialog.remove();
+      const v = dialog.returnValue;
+      if (v === "sales" || v === "stock" || v === "both") resolve(v);
+      else reject(Error("422"));
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+function connect() {
+  if (mounted) return;
+  mounted = true;
+  mountCloud({
+    async capture() {
+      const s = latest;
+      if (!s || !s.all.length) throw Error("422");
+      const selection = await choose(s);
+      if (latest !== s) throw Error("422");
+      return captureReport(s, selection);
+    },
+    async restore(state) {
+      const { saved } = await import("./reportSchema.ts");
+      localStorage.setItem(key, JSON.stringify(saved.parse(state)));
+    },
+    reset() {
+      localStorage.removeItem(key);
+    },
+    summary() {
+      return tr(
+        "استخدم الاستعادة لعرض التقرير هنا.",
+        "Restore to view the saved report here.",
+      );
+    },
+  });
+}
+export function CloudReports({
+  scope,
+  ready,
+  t,
+  fmt,
+}: {
+  scope: Scope;
+  ready: boolean;
+  t: T;
+  fmt: (v: number | null) => string;
+}) {
+  const [copy, setCopy] = useState<SavedReport | null>(null);
+  useEffect(() => {
+    async function readCopy() {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const { saved } = await import("./reportSchema.ts");
+      setCopy(saved.parse(JSON.parse(raw)));
+    }
+    void readCopy().catch(() => setCopy(null));
+  }, []);
+  useEffect(() => {
+    latest = ready ? scope : null;
+    if (ready) connect();
+    return () => {
+      latest = null;
+    };
+  }, [ready, scope]);
+  if (!copy) return null;
+  const pct = (v: number | null) => (v === null ? "—" : v + "%");
+  return (
+    <details style={{ marginBottom: 16 }}>
+      <summary
+        style={{ cursor: "pointer", color: "var(--blue)", paddingBlock: 10 }}
+      >
+        {t("تقارير مستعادة", "Restored reports")} · {copy.filters.currency} ·{" "}
+        {copy.filters.days} {t("يوم", "days")}
+      </summary>
+      <section>
+        <p>
+          {copy.source === "demo"
+            ? t("عينة تجريبية", "Demo data")
+            : t("مجاميع مجهولة", "Anonymous totals")}{" "}
+          ·{" "}
+          {t(
+            "لقطة مستقلة عن الفلاتر والملف الحالي. إعادة ضبط التجربة السحابية تزيل هذه اللقطة فقط من جهازك.",
+            "Separate from current filters and data. Cloud reset removes only this snapshot from your device.",
+          )}
+        </p>
+        {copy.reports.map((r) => (
+          <div key={r.type}>
+            <h3>
+              {r.type === "sales"
+                ? t("المبيعات", "Sales")
+                : t(
+                    "المخزون قبل الحركات المحلية",
+                    "Stock before local movements",
+                  )}
+            </h3>
+            <dl
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "repeat(auto-fit,minmax(min(100%,155px),1fr))",
+                gap: 14,
+              }}
+            >
+              {(r.type === "sales"
+                ? [
+                    [t("صافي المبيعات", "Net sales"), fmt(r.sales)],
+                    [t("الطلبات", "Orders"), r.orders],
+                    [t("متوسط السلة", "Average order"), fmt(r.average)],
+                    [t("الربح الإجمالي", "Gross profit"), fmt(r.profit)],
+                    [t("الهامش", "Margin"), pct(r.margin)],
+                    [t("نسبة المرتجع", "Unit return rate"), pct(r.returnRate)],
+                    [t("صافي الوحدات", "Net units"), r.units],
+                    [t("التكلفة", "Cost"), fmt(r.cost)],
+                  ]
+                : [
+                    [t("الأصناف", "Products"), r.products],
+                    [t("الرصيد", "On hand"), r.onHand],
+                    [t("بحاجة للتوريد", "Need replenishment"), r.low],
+                    [
+                      t("نسبة الأصناف الناقصة", "Products short"),
+                      pct(r.lowRate),
+                    ],
+                    [t("الوحدات المقترحة", "Suggested units"), r.suggested],
+                  ]
+              ).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd
+                    style={{
+                      margin: 0,
+                      fontWeight: 700,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    <bdi>{value}</bdi>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </section>
+    </details>
+  );
+}
