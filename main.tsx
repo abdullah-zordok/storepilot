@@ -98,6 +98,16 @@ function App() {
   const [omit, exclude] = useState<string[]>([]);
   const [source, show] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  // Leaving import discards only the uncommitted preview, including late reads.
+  const previewId = useRef(0);
+  function syncRoute() {
+    const next = path();
+    if (next[0] !== "import") {
+      previewId.current++;
+      stage(undefined);
+    }
+    navigate(next);
+  }
   function go(url: string, replace = false) {
     menuOpen(false);
     if (replace) history.replaceState({ sp: filters }, "", url);
@@ -113,7 +123,7 @@ function App() {
         url,
       );
     show(false);
-    navigate(path());
+    syncRoute();
     window.scrollTo(0, 0);
   }
   useEffect(() => {
@@ -123,7 +133,7 @@ function App() {
   }, [en]);
   useEffect(() => {
     const back = () => {
-      navigate(path());
+      syncRoute();
       update(history.state?.sp ?? initial);
     };
     window.addEventListener("popstate", back);
@@ -173,9 +183,10 @@ function App() {
     wait(true);
     warn("");
     try {
+      const ticket = previewId.current;
       const source = await p;
       const b = await read(source);
-      stage({ ...b, source });
+      if (ticket === previewId.current) stage({ ...b, source });
     } catch {
       stage(undefined);
       warn("load");
