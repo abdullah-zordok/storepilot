@@ -307,49 +307,6 @@
     font-size: 16px;
   }
 }
-@media (max-width: 940px) {
-  table:has(.batchReturn),
-  table:has(.batchReturn) tbody {
-    display: block;
-  }
-  table:has(.batchReturn) thead {
-    display: none;
-  }
-  tr:has(.batchReturn) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 10px;
-    padding: 14px;
-    border-top: 1px solid var(--line);
-    align-items: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  tr:has(.batchReturn) td {
-    border: 0;
-    padding: 0;
-    font-size: 13px;
-  }
-  tr:has(.batchReturn) td:first-child {
-    grid-column: 1/-1;
-    color: var(--muted);
-    font-size: 12px;
-    direction: ltr;
-    text-align: match-parent;
-  }
-  tr:has(.batchReturn) td:nth-child(2) {
-    display: none;
-  }
-  tr:has(.batchReturn) td:nth-child(4):before {
-    content: "Received · ";
-  }
-  [dir="rtl"] tr:has(.batchReturn) td:nth-child(4):before {
-    content: "المستلم · ";
-  }
-  tr:has(.batchReturn) td:nth-child(3) {
-    font-weight: bold;
-  }
-}
 @media (max-width: 700px) {
   .countOrigin dl:has(div:nth-child(5)) {
     grid-template-columns: 1fr 1fr;

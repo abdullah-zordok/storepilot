@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, ArrowLeftRight, Truck, PackageCheck } from "lucide-react";
 import {
   received,
@@ -25,6 +25,38 @@ type Common = {
   dispatch: (c: Command) => Promise<boolean>;
   blocked: boolean;
 };
+// Leave room for the correction below the field after the keyboard opens.
+function usePurchaseFocus() {
+  useEffect(() => {
+    let frame = 0;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (
+          !(field instanceof HTMLInputElement) ||
+          !field.closest(".purchaseLine")
+        )
+          return;
+        const view = window.visualViewport;
+        const top = view?.offsetTop ?? 0;
+        const bottom = top + (view?.height ?? window.innerHeight);
+        const rect = field.getBoundingClientRect();
+        if (rect.top < top + 16 || rect.bottom > bottom - 88)
+          field.scrollIntoView({ block: "center", inline: "nearest" });
+      });
+    };
+    document.addEventListener("focusin", reveal);
+    window.addEventListener("resize", reveal);
+    window.visualViewport?.addEventListener("resize", reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", reveal);
+      window.removeEventListener("resize", reveal);
+      window.visualViewport?.removeEventListener("resize", reveal);
+    };
+  }, []);
+}
 export function Draft({
   rows,
   t,
@@ -38,6 +70,7 @@ export function Draft({
   Common,
   "download" | "book" | "stocks"
 >) {
+  usePurchaseFocus();
   const [items, update] = useState(() =>
     rows.map(({ l, ref, qty, cost }) => ({
       ref,
@@ -47,34 +80,52 @@ export function Draft({
       lead: l.leadDays,
     })),
   );
+  const panel = useRef<HTMLElement>(null);
+  const lastEdit = useRef(0);
+  function switchView(next: boolean) {
+    review(next);
+    requestAnimationFrame(() => {
+      const root = panel.current;
+      if (!root) return;
+      const target = next
+        ? root.querySelector("h2")
+        : root.querySelectorAll<HTMLInputElement>(".purchaseLine input")[
+            lastEdit.current
+          ];
+      target?.focus({ preventScroll: true });
+      if (next) window.scrollTo(0, 0);
+      else target?.scrollIntoView({ block: "center" });
+    });
+  }
   const patch = (ref: string, p: Partial<Proposal>) =>
     update(items.map((i) => (i.ref === ref ? { ...i, ...p } : i)));
 
   const [preview, review] = useState(false);
+  const goodQty = (n: number) => Number.isInteger(n) && n > 0 && n <= 9999999;
+  const suppliers = new Set(items.map((i) => i.vendor.trim())).size;
   const valid =
-    items.length &&
-    items.every(
-      (i) =>
-        validVendor(i.vendor) &&
-        Number.isInteger(i.qty) &&
-        i.qty > 0 &&
-        i.qty <= 9999999,
-    );
+    items.length && items.every((i) => validVendor(i.vendor) && goodQty(i.qty));
   const cost = (v: Proposal[]) =>
-    v.some((i) => i.cost === null)
+    v.some((i) => i.cost === null || !goodQty(i.qty))
       ? null
       : v.reduce((s, i) => s + i.qty * i.cost!, 0);
   return (
-    <section className="draft">
+    <section className="draft" ref={panel}>
       <div className="row between">
-        <h2>
+        <h2 tabIndex={-1}>
           <Truck />
           {preview
             ? t("معاينة أوامر التوريد", "Purchase preview")
             : t("تجهيز التوريد", "Prepare purchase")}
         </h2>
         <bdi>
-          {fmt(cost(items))} {currency}
+          {items.every((i) => goodQty(i.qty)) ? (
+            <>
+              {fmt(cost(items))} {currency}
+            </>
+          ) : (
+            "—"
+          )}
         </bdi>
       </div>
       <p>
@@ -83,13 +134,33 @@ export function Draft({
           "One order per supplier. Estimate uses last recorded costs. No simulation or sending.",
         )}
       </p>
+      <div className="draftFeedback" role="status">
+        {valid ? (
+          <>
+            {t("عدد الموردين", "Suppliers")} · {suppliers}　
+            {t("الأصناف", "Items")} · {items.length}
+          </>
+        ) : (
+          t(
+            "راجع الحقول المحددة قبل المعاينة.",
+            "Check the highlighted fields before previewing.",
+          )
+        )}
+      </div>
       {!preview ? (
-        items.map((i) => (
+        items.map((i, index) => (
           <div className="purchaseLine" key={i.ref}>
             <bdi>{rows.find((r) => r.ref === i.ref)?.k}</bdi>
             <label>
               {t("المورد", "Supplier")}
               <input
+                aria-label={t("المورد", "Supplier") + " · " + rows[index]?.k}
+                aria-invalid={!validVendor(i.vendor)}
+                aria-describedby={
+                  !validVendor(i.vendor) ? "vendor-" + index : undefined
+                }
+                onFocus={() => (lastEdit.current = index * 2)}
+                dir="auto"
                 value={i.vendor}
                 maxLength={64}
                 onChange={(e) => patch(i.ref, { vendor: e.target.value })}
@@ -101,13 +172,44 @@ export function Draft({
                 type="number"
                 min="1"
                 max="9999999"
+                inputMode="numeric"
+                aria-label={t("الكمية", "Quantity") + " · " + rows[index]?.k}
+                aria-invalid={!goodQty(i.qty)}
+                aria-describedby={!goodQty(i.qty) ? "qty-" + index : undefined}
+                onFocus={() => (lastEdit.current = index * 2 + 1)}
                 value={i.qty || ""}
                 onChange={(e) => patch(i.ref, { qty: +e.target.value })}
               />
             </label>
             <bdi>
-              {fmt(cost([i]))} {currency}
+              {goodQty(i.qty) ? (
+                <>
+                  {fmt(cost([i]))} {currency}
+                </>
+              ) : (
+                "—"
+              )}
             </bdi>
+            {(!validVendor(i.vendor) || !goodQty(i.qty)) && (
+              <div className="lineIssues" role="alert">
+                {!validVendor(i.vendor) && (
+                  <span id={"vendor-" + index}>
+                    {t(
+                      "أدخل اسم المورد وتجنّب بدء الاسم برمز مثل = أو +.",
+                      "Enter a supplier name without a leading formula sign.",
+                    )}
+                  </span>
+                )}
+                {!goodQty(i.qty) && (
+                  <span id={"qty-" + index}>
+                    {t(
+                      "الكمية عدد صحيح من 1 إلى 9,999,999.",
+                      "Enter a whole quantity from 1 to 9,999,999.",
+                    )}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         ))
       ) : (
@@ -123,15 +225,16 @@ export function Draft({
       )}
       <div className="row foot">
         {preview && (
-          <button onClick={() => review(false)}>{t("تعديل", "Edit")}</button>
+          <button onClick={() => switchView(false)}>
+            {t("تعديل", "Edit")}
+          </button>
         )}
         <button
           className="primary"
           disabled={!valid || blocked}
           onClick={async () => {
             if (!preview) {
-              review(true);
-              window.scrollTo(0, 0);
+              switchView(true);
             } else if (await dispatch({ op: "draft", items })) finish();
           }}
         >
@@ -154,8 +257,11 @@ function OrderPanel({
   dispatch,
   blocked,
 }: Common & { o: Order }) {
+  usePurchaseFocus();
   const [counts, set] = useState<Record<string, string>>({});
-  const [message, notice] = useState("");
+  const [message, notice] = useState<{ units: number; total: number } | null>(
+    null,
+  );
   const sku = (ref: string) => stocks.find((s) => s.ref === ref)?.k ?? "—";
   const entries = Object.entries(counts).filter(([, v]) => v !== "");
   const valid =
@@ -166,6 +272,9 @@ function OrderPanel({
         +v > received(o, ref) &&
         +v <= o.items.find((i) => i.ref === ref)!.qty,
     );
+  const added = valid
+    ? entries.reduce((n, [ref, v]) => n + Number(v) - received(o, ref), 0)
+    : 0;
   const active = o.status === "open";
   const total = o.items.reduce((s, i) => s + i.qty, 0),
     done = o.moves.reduce((s, m) => s + m.qty, 0);
@@ -221,6 +330,8 @@ function OrderPanel({
       )}
       {o.items.map((i) => {
         const n = received(o, i.ref);
+        const v = counts[i.ref];
+        const invalid = !!v && (!Number.isInteger(+v) || +v <= n || +v > i.qty);
         return (
           <div className="purchaseLine" key={i.ref}>
             <bdi>{sku(i.ref)}</bdi>
@@ -245,8 +356,17 @@ function OrderPanel({
                   type="number"
                   min={n + 1}
                   max={i.qty}
+                  inputMode="numeric"
+                  aria-label={
+                    t("الإجمالي المستلم", "Total received") + " · " + sku(i.ref)
+                  }
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? "bounds-" + i.ref : undefined}
                   value={counts[i.ref] ?? ""}
-                  onChange={(e) => set({ ...counts, [i.ref]: e.target.value })}
+                  onChange={(e) => {
+                    notice(null);
+                    set({ ...counts, [i.ref]: e.target.value });
+                  }}
                 />
               </label>
             ) : (
@@ -254,15 +374,27 @@ function OrderPanel({
                 {i.qty} × {fmt(i.cost)}
               </span>
             )}
+            {active && invalid && (
+              <div className="lineIssues" role="alert" id={"bounds-" + i.ref}>
+                {t(
+                  "أدخل إجماليًا صحيحًا ضمن النطاق",
+                  "Enter a whole cumulative total in range",
+                )}{" "}
+                <bdi dir="ltr">
+                  {n + 1} – {i.qty}
+                </bdi>
+              </div>
+            )}
           </div>
         );
       })}
-      {active && !!entries.length && !valid && (
-        <p role="alert">
-          {t(
-            "يجب أن يزيد الإجمالي عن المستلم وألا يتجاوز المطلوب.",
-            "Total must exceed receipts and stay within the order.",
-          )}
+      {!!added && (
+        <p className="receiveNote" role="status">
+          {t("ستُضاف للرصيد", "To add to stock")} <bdi dir="ltr">+{added}</bdi> ·{" "}
+          {t("المستلم بعد التأكيد", "Received after confirmation")}{" "}
+          <bdi dir="ltr">
+            {done + added} / {total}
+          </bdi>
         </p>
       )}
       <div className="row foot">
@@ -292,7 +424,7 @@ function OrderPanel({
                   })
                 ) {
                   set({});
-                  notice("ok");
+                  notice({ units: added, total: done + added });
                 }
               }}
             >
@@ -300,15 +432,16 @@ function OrderPanel({
               {t("تسجيل الاستلام", "Record receipt")}
             </button>
             <button
-              onClick={() =>
+              onClick={() => {
+                notice(null);
                 set(
                   Object.fromEntries(
                     o.items
                       .filter((i) => received(o, i.ref) < i.qty)
                       .map((i) => [i.ref, String(i.qty)]),
                   ),
-                )
-              }
+                );
+              }}
             >
               {t("تعبئة المتبقي", "Fill remaining")}
             </button>
@@ -363,9 +496,14 @@ function OrderPanel({
           </button>
         )}
       </div>
-      {message && (
-        <p role="status" className="good">
-          {t("تم تحديث الرصيد المحلي.", "Local stock updated.")}
+      {message && message.total === done && o.status !== "cancelled" && (
+        <p role="status" className="good receiveNote">
+          <PackageCheck aria-hidden="true" />{" "}
+          {t("تم تحديث الرصيد المحلي.", "Local stock updated.")}{" "}
+          <bdi dir="ltr">+{message.units}</bdi> · <bdi>{o.id}</bdi> ·{" "}
+          <bdi dir="ltr">
+            {done} / {total}
+          </bdi>
         </p>
       )}
     </section>
@@ -390,7 +528,8 @@ export function Orders(props: Common) {
   return (
     <>
       {!selected ? (
-        <section>
+        <section className="supplyEmpty">
+          <Truck aria-hidden="true" />
           {t(
             "اختر منتجات من قائمة إعادة الطلب لإنشاء أول مسودة.",
             "Select products from the reorder list to create a draft.",
@@ -409,6 +548,7 @@ export function Orders(props: Common) {
               .map((o) => (
                 <button
                   key={o.id}
+                  aria-pressed={selected === o}
                   onClick={() => choose(o.id)}
                   className={selected === o ? "chip" : ""}
                 >
@@ -420,7 +560,7 @@ export function Orders(props: Common) {
           <OrderPanel key={selected.id} {...props} o={selected} />
         </div>
       )}
-      <section>
+      <section className="receiptLedger">
         <div className="row between">
           <h2>
             <ArrowLeftRight />
@@ -441,7 +581,9 @@ export function Orders(props: Common) {
         </div>
         {moves.length ? (
           <Grid
+            label={t("سجل حركات الاستلام", "Receipt ledger")}
             t={t}
+            labelCells
             rows={moves.map((row) => [
               ...row,
               <button
@@ -556,6 +698,7 @@ export function Timeline({
       <details>
         <summary>{t("الجدول اليومي", "Daily table")}</summary>
         <Grid
+          label={t("تغطية المخزون اليومية", "Daily stock coverage")}
           t={t}
           head={[
             t("اليوم", "Day"),

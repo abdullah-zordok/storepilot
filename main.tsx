@@ -20,7 +20,7 @@ import {
   clearSettings,
 } from "./features";
 import { Bell } from "lucide-react";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -116,6 +116,8 @@ function App() {
       history.pushState(
         {
           sp: filters,
+          fromProducts: page === "products" && !id && url.startsWith("/products/")
+            ? JSON.stringify(filters) : undefined,
           ...(url.startsWith("/draft")
             ? { selection: selected.map((s) => s.ref) }
             : {}),
@@ -295,6 +297,8 @@ function App() {
       month: "short",
       timeZone: "UTC",
     });
+  const spanLabel = (ds: string[]) =>
+    ds.length === 1 ? short(ds[0]) : short(ds[0]) + " – " + short(ds[ds.length - 1]);
   const product = t("المنتج", "Product"),
     sales = t("صافي المبيعات", "Net sales"),
     profit = t("مجمل الربح", "Gross profit"),
@@ -335,8 +339,42 @@ function App() {
       warn("unsafe");
     }
   }
+  // Keep the location on the originating history entry, never in the URL.
+  const saved = history.state?.grid;
+  const restoreGrid = saved?.scope === scope && saved.filters === JSON.stringify(filters)
+    ? saved : undefined;
+  useLayoutEffect(() => {
+    if (!restoreGrid || busy) return;
+    const grid = document.querySelector<HTMLElement>(".productTable .scroll");
+    const button = grid?.querySelectorAll<HTMLButtonElement>("button.link")[restoreGrid.index];
+    if (!grid || !button || button.dataset.ref !== restoreGrid.ref) return;
+    grid.scrollTop = restoreGrid.top;
+    grid.scrollLeft = (en ? 1 : -1) * restoreGrid.left;
+    button.focus({ preventScroll: true });
+    // Browser scroll restoration runs after popstate. Align once it finishes.
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo(0, restoreGrid.y);
+      const row = button.getBoundingClientRect();
+      const header = grid.querySelector("thead th")!.getBoundingClientRect();
+      if (row.top < Math.max(0, header.bottom) ||
+          row.bottom > Math.min(innerHeight, grid.getBoundingClientRect().bottom))
+        button.scrollIntoView({ block: "center", inline: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [route, busy]);
   const open = (k: string) => (
-    <button className="link" onClick={() => go("/products/" + token(k))}>
+    <button className="link" data-ref={token(k)} onClick={({ currentTarget }) => {
+      const grid = currentTarget.closest<HTMLElement>(".productTable .scroll");
+      if (grid) {
+        const links = Array.from(grid.querySelectorAll("button.link"));
+        history.replaceState({ ...history.state, grid: {
+          scope, filters: JSON.stringify(filters), ref: token(k),
+          index: links.indexOf(currentTarget), count: links.length,
+          top: grid.scrollTop, left: Math.abs(grid.scrollLeft), y: window.scrollY,
+        } }, "");
+      }
+      go("/products/" + token(k));
+    }}>
       <bdi>{k}</bdi>
       {en ? <ChevronRight /> : <ChevronLeft />}
     </button>
@@ -350,6 +388,7 @@ function App() {
         )}
       </p>
       <Grid
+        label={t("بنود الطلبات", "Order lines")}
         t={t}
         head={[
           "#",
@@ -705,11 +744,22 @@ function App() {
           <>
             {day && page !== "count" && (
               <button className="chip" onClick={() => setDay("")}>
-                {day} ×
+                {t("اليوم المحدد", "Selected day")} · <bdi>{day}</bdi> ×
               </button>
             )}
             {page === "overview" && (
               <>
+                <div className="metricWindow">
+                  <strong>
+                    {day ? t("إجمالي اليوم", "Day total") : t("إجمالي الفترة", "Period total")}
+                    {day ? " · " + short(day) : <span className="metricDates"> · {spanLabel(dates)}</span>}
+                  </strong>
+                  <span>
+                    {comparable
+                      ? t("مقابل ", "vs ") + (day ? short(shift(day, -period)) : spanLabel(prior))
+                      : t("الفترة السابقة غير مكتملة", "Prior period incomplete")}
+                  </span>
+                </div>
                 <section className="stats">
                   {(
                     [
@@ -773,6 +823,7 @@ function App() {
                   </p>
                 )}
                 <Chart
+                  currency={currency}
                   {...{
                     t,
                     dates,
@@ -1134,6 +1185,8 @@ function App() {
                   </p>
                 )}
                 <Grid
+                  label={t("أداء المنتجات", "Product performance")}
+                  initialLimit={restoreGrid?.count}
                   t={t}
                   head={productHead}
                   rows={list.map((p) => [
@@ -1166,7 +1219,8 @@ function App() {
             {detail && (
               <>
                 <div className="row between tools">
-                  <button onClick={() => go("/products")}>
+                  <button onClick={() => history.state?.fromProducts === JSON.stringify(filters)
+                    ? history.back() : go("/products")}>
                     {en ? <ArrowLeft /> : <ChevronRight />}
                     {t("المنتجات", "Products")}
                   </button>
@@ -1260,6 +1314,7 @@ function App() {
                 )}
                 <div className="stockGrid">
                   <Grid
+                    label={t("قائمة إعادة الطلب", "Reorder list")}
                     t={t}
                     head={[
                       t("اختيار", "Select"),
@@ -1304,19 +1359,21 @@ function App() {
                     <article key={k}>
                       <div className="row between">
                         <div className="row">
-                          <input
-                            type="checkbox"
-                            aria-label={k}
-                            disabled={!qty}
-                            checked={!!qty && !omit.includes(k)}
-                            onChange={(e) =>
-                              exclude(
-                                e.target.checked
-                                  ? omit.filter((v) => v !== k)
-                                  : [...omit, k],
-                              )
-                            }
-                          />
+                          <label className="stockCheck">
+                            <input
+                              type="checkbox"
+                              aria-label={k}
+                              disabled={!qty}
+                              checked={!!qty && !omit.includes(k)}
+                              onChange={(e) =>
+                                exclude(
+                                  e.target.checked
+                                    ? omit.filter((v) => v !== k)
+                                    : [...omit, k],
+                                )
+                              }
+                            />
+                          </label>
                           {open(k)}
                         </div>
                         {state(l.onHand, qty)}
@@ -1339,7 +1396,11 @@ function App() {
                         </span>
                       </div>
                       <details>
-                        <summary>
+                        <summary
+                          aria-label={
+                            t("تفاصيل التوريد", "Supply details") + " · " + k
+                          }
+                        >
                           {t("تفاصيل التوريد", "Supply details")}
                         </summary>
                         <div className="row between">
@@ -1387,6 +1448,7 @@ function App() {
                     </p>
                   )}
                   <Grid
+                    label={t("تكرار الشراء", "Repeat purchases")}
                     t={t}
                     head={[
                       t("العميل", "Customer"),

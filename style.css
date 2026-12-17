@@ -67,7 +67,6 @@ a {
   padding: 7px 14px;
   text-decoration: none;
   justify-content: center;
-  transition: background 0.16s;
   max-width: 100%;
 }
 button:disabled {
@@ -589,10 +588,6 @@ dialog::backdrop {
     padding: 10px 8px;
     font-size: 12px;
   }
-  .productTable td:nth-child(n + 4),
-  .productTable th:nth-child(n + 4) {
-    display: none;
-  }
   .link {
     font-size: 12px;
     gap: 2px;
@@ -623,6 +618,9 @@ dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  button, input, select, .button, a {
+    transition: background-color 0.16s;
+  }
   tbody {
     animation: enter 0.16s ease-out;
   }
@@ -1082,4 +1080,328 @@ nav button {
   .dateButton {
     min-height: 40px;
   }
+}
+
+/* Reading hierarchy shared by the dashboard, reports and CSV preview. */
+@media screen {
+  :root {
+    --muted: #41566e;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  h1 {
+    font-size: clamp(24px, 2.1vw, 30px);
+    font-weight: 760;
+    line-height: 1.4;
+  }
+  h1:lang(ar), h2:lang(ar) {
+    letter-spacing: normal;
+    line-height: 1.6;
+  }
+  h2 {
+    font-size: 19px;
+    font-weight: 720;
+  }
+  nav button.active, .subnav button[aria-pressed="true"],
+  .controls .dateButton, .primary {
+    font-weight: 700;
+  }
+  .context {
+    margin-block: 24px 18px;
+  }
+  .controls select {
+    font-size: 14px;
+  }
+  .controls select, .controls .dateButton {
+    line-height: 1.5;
+  }
+  section > p {
+    margin-block: 10px 16px;
+    line-height: 1.75;
+  }
+  .stats span {
+    font-weight: 650;
+    color: #304860;
+  }
+  .stats strong {
+    font-size: clamp(24px, 2.3vw, 32px);
+    line-height: 1.35;
+  }
+  .stats button {
+    row-gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .stats button > small {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+  .stats strong small, .stats button > small {
+    font-weight: 600;
+  }
+  .stats b {
+    font-weight: 720;
+  }
+  .readout b {
+    font-size: 16px;
+    font-weight: 720;
+  }
+  .comparison, .readout span {
+    font-weight: 550;
+  }
+  th {
+    font-weight: 700;
+    color: #324961;
+    background: #eef4fa;
+  }
+  td, th {
+    padding-block: 10px;
+  }
+  td {
+    font-family: "Noto Sans Arabic Variable", Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .productTable td:nth-child(2), .productTable td b, td .link {
+    font-weight: 700;
+  }
+  .stockNumbers span {
+    font-weight: 550;
+  }
+  .stockNumbers span:first-child strong {
+    color: var(--blue);
+  }
+  .stockMobile article {
+    padding-block: 10px;
+  }
+  .stockMobile .row + .stockNumbers {
+    margin-top: 4px;
+  }
+  /* The cloud control stays on the physical left in both languages. */
+  .stockMobile {
+    padding-left: 12px;
+  }
+  .stockMobile .bad, .stockMobile .good, .stockMobile .low {
+    font-weight: 700;
+  }
+  main .file, main a[download] {
+    font-weight: 680;
+  }
+}
+@media screen and (max-width: 760px) {
+  .context {
+    margin-block: 15px;
+    row-gap: 11px;
+  }
+  .context .controls label .filterHint {
+    font-weight: 700;
+  }
+  .controls select, .controls .dateButton,
+  .stats span, td .link, .stockMobile .link,
+  main .file, main a[download], main .primary {
+    font-size: 13px;
+  }
+  h2 {
+    font-size: 17px;
+  }
+  .stats strong {
+    font-size: clamp(21px, 5.9vw, 25px);
+  }
+  .stats button {
+    row-gap: 5px;
+  }
+  .stats small, .plot > small, .comparison {
+    font-size: 12px;
+  }
+  .stats button > small {
+    gap: 4px;
+  }
+  .plot > small {
+    line-height: 1.65;
+  }
+  .plot > .row {
+    gap: 2px 6px;
+  }
+  .tick, .gridline small {
+    font-size: 11px;
+    font-weight: 550;
+  }
+  .readout b {
+    font-size: 15px;
+  }
+  td, th {
+    padding-block: 7px;
+    font-size: 13px;
+  }
+  th {
+    padding-block: 10px;
+  }
+  .stockNumbers span {
+    padding-block: 6px;
+  }
+  .stockMobile details summary {
+    font-size: 13px;
+  }
+}
+.panHint { display: none; }
+@media screen {
+  .panHint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #254d76;
+    font-size: 12px;
+    font-weight: 600;
+    margin-block: 10px 0;
+  }
+  .panHint span { font: 700 20px Arial; color: var(--blue); }
+  .panHint + .scroll { margin-top: 6px; }
+  .scroll[tabindex] {
+    scroll-padding-block-start: 54px;
+    scrollbar-color: #738ba5 #ebf1f7;
+  }
+  .scroll[tabindex]:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
+  .scroll :focus-visible { outline-offset: -2px; }
+  .productTable .scroll :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    box-shadow: 0 0 0 1px var(--line);
+    z-index: 1;
+  }
+  .productTable .scroll td:first-child { background: white; }
+  .productTable .scroll tr:focus-within td { background: var(--pale); }
+  .productTable .scroll .link:focus-visible { outline-offset: -1px; }
+  .productTable .scroll th:first-child { z-index: 2; }
+  .productTable .scroll .link bdi {
+    max-width: min(30vw, 180px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .stockMobile .stockCheck {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .stockMobile .stockCheck input { margin: 0; }
+}
+@media screen and (min-width: 561px) {
+  .productTable .scroll .link bdi { min-width: 72px; }
+  .productTable .scroll td:first-child { min-width: 122px; }
+}
+@media screen and (max-width: 760px) {
+  .purchaseLine input, .catalogFilters input { font-size: 16px; }
+  .purchaseLine input { scroll-margin-block: 16px 72px; }
+  .productTable .scroll { max-height: clamp(230px,60dvh,540px); }
+  .productTable .scroll td, .productTable .scroll th { padding-inline: 10px; }
+  .productTable td .link { min-width: 76px; }
+}
+@media screen and (max-width: 1100px) {
+  /* Keep data clear of the cloud control docked on the physical left. */
+  .productTable .scroll { margin-left: -2px; }
+}
+@media screen and (max-width: 760px) {
+  .productTable .scroll { margin-left: 12px; }
+  .productTable .scroll td, .productTable .scroll th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 7px;
+  }
+  .productTable td .link {
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+    justify-content: flex-start;
+    white-space: normal;
+  }
+  .productTable td .link bdi { min-width: 0; }
+}
+@media screen and (max-width: 560px) {
+  /* Eight columns, with the product and two full metrics visible at once. */
+  .productTable .scroll table {
+    table-layout: fixed;
+    width: calc(800% / 3);
+  }
+  .productTable .scroll td:first-child, .productTable .scroll th:first-child {
+    padding-inline: 4px;
+  }
+  .productTable .scroll th { line-height: 1.4; }
+  .productTable .scroll { scroll-padding-block-start: 64px; }
+}
+@media screen {
+  .scroll[tabindex]:focus-visible { outline-offset: 2px; }
+}
+@media screen and (max-width: 560px) {
+  .productTable .scroll {
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline-start: calc(100% / 3);
+  }
+  .productTable .scroll th:not(:first-child) {
+    scroll-snap-align: none start;
+  }
+}
+
+/* Keep the KPI scope separate from the point inspected on the daily chart. */
+.metricWindow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 10px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  background: #f1f7ff;
+  font-size: 13px;
+  color: #415872;
+}
+.metricWindow strong { color: #104982; }
+.metricWindow + .stats {
+  border-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  overflow: hidden;
+}
+.stats button:focus-visible { outline-offset: -4px; }
+.plot h2 bdi {
+  font-size: 12px;
+  font-weight: 650;
+  color: #415872;
+}
+.plot .readout {
+  background: #f4f8fd;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.readout span:first-child b { color: #0054b4; }
+.readout span:nth-child(2) b { color: #425875; }
+.readout span { min-width: 0; overflow-wrap: anywhere; }
+.readout small { color: #354b64; }
+.plot .graph svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.plot .tick,.plot .gridline small {
+  font: 500 12px/1.5 Arial, "Noto Sans Arabic Variable", sans-serif;
+  color: #405570;
+}
+.plot .gridline small { top: -9px; }
+.plot .tick { top: 172px; }
+.plot .graph { margin-bottom: 36px; }
+.plot .tick:first-of-type { display: block; }
+@media (max-width: 760px) {
+  .metricWindow {
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 8px 12px;
+    column-gap: 6px;
+  }
+  .plot .readout { padding: 7px 10px; gap: 5px 8px; }
+  .plot .readout small { font-size: 12px; }
+  .plot .gridline small { right: calc(100% + 10px); }
+  .metricDates { display: none; }
+  .plot .graph { margin: 16px 23px 36px 62px; }
+  .plot .tick:last-of-type:not(:only-of-type) { transform: translateX(-65%); }
 }

@@ -1,18 +1,43 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Download, Table2, Upload, FileSpreadsheet } from "lucide-react";
 import { fields } from "./domain";
 import { sample, type Batch, type Source } from "./store";
 export type T = (ar: string, en: string) => string;
 export function Grid({
   head,
+  label,
+  labelCells,
+  initialLimit = 60,
   rows,
   t,
 }: {
+  label: string;
   head: ReactNode[];
+  labelCells?: boolean;
+  initialLimit?: number;
   rows: ReactNode[][];
   t: T;
 }) {
-  const [limit, more] = useState(60);
+  const viewport = useRef<HTMLDivElement>(null);
+  const hint = useId();
+  const [overflow, measure] = useState({ x: false, y: false });
+  const populated = rows.length > 0;
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const check = () => {
+      const x = el.scrollWidth > el.clientWidth + 1,
+        y = el.scrollHeight > el.clientHeight + 1;
+      measure((prev) => (prev.x === x && prev.y === y ? prev : { x, y }));
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    observer.observe(el.querySelector("table")!);
+    return () => observer.disconnect();
+  }, [populated]);
+  const scrollable = overflow.x || overflow.y;
+  const [limit, more] = useState(Math.max(60, initialLimit));
   const [printing, printMode] = useState(false);
   useEffect(() => {
     const show = () => printMode(true),
@@ -26,12 +51,30 @@ export function Grid({
   }, []);
   return rows.length ? (
     <>
-      <div className="scroll">
-        <table>
+      {overflow.x && (
+        <div className="panHint" id={hint}>
+          <span aria-hidden="true">↔</span>
+          {t(
+            "اسحب أفقيًا أو استخدم الأسهم لعرض بقية الأعمدة",
+            "Swipe or use arrow keys for more columns",
+          )}
+        </div>
+      )}
+      <div
+        className="scroll"
+        ref={viewport}
+        role={scrollable ? "region" : undefined}
+        tabIndex={scrollable ? 0 : undefined}
+        aria-label={scrollable ? label : undefined}
+        aria-describedby={overflow.x ? hint : undefined}
+      >
+        <table aria-label={label}>
           <thead>
             <tr>
               {head.map((h, i) => (
-                <th key={i}>{h}</th>
+                <th scope="col" key={i}>
+                  {h}
+                </th>
               ))}
             </tr>
           </thead>
@@ -39,7 +82,16 @@ export function Grid({
             {rows.slice(0, printing ? rows.length : limit).map((r, i) => (
               <tr key={i}>
                 {r.map((v, j) => (
-                  <td key={j}>{v}</td>
+                  <td
+                    key={j}
+                    data-label={
+                      labelCells && typeof head[j] === "string"
+                        ? head[j]
+                        : undefined
+                    }
+                  >
+                    {v}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -151,7 +203,12 @@ export function Importer({
               "This file replaces all existing records without merging.",
             )}
           </p>
-          <Grid t={t} head={batch.headers} rows={batch.preview} />
+          <Grid
+            label={t("معاينة الملف", "File preview")}
+            t={t}
+            head={batch.headers}
+            rows={batch.preview}
+          />
           <details open={batch.map.includes(-1)}>
             <summary>{t("ربط الأعمدة", "Column mapping")}</summary>
             <div className="row">
@@ -184,6 +241,7 @@ export function Importer({
           </details>
           {batch.errors.length ? (
             <Grid
+              label={t("أخطاء الاستيراد", "Import errors")}
               t={t}
               head={[t("السجل", "Record"), t("السبب", "Reason")]}
               rows={batch.errors.map(([n, key]) => [n, reason[key]])}
@@ -209,6 +267,7 @@ export function Importer({
           {t("عينة الإصدار السابق", "Previous sample")}
         </a>
         <Grid
+          label={t("دليل الأعمدة", "Column guide")}
           t={t}
           head={["CSV", t("المعنى", "Meaning")]}
           rows={fields.map((f, i) => [
@@ -251,6 +310,7 @@ export function Importer({
   );
 }
 export function Chart({
+  currency,
   dates,
   current,
   previous,
@@ -263,6 +323,7 @@ export function Chart({
   first,
   apply,
 }: {
+  currency: string;
   dates: string[];
   current: number[];
   previous: number[];
@@ -292,8 +353,15 @@ export function Chart({
   const available = prior.findIndex((d) => d >= first);
   const show = compare && available >= 0;
   const visible = show ? previous.slice(available) : [];
-  const max = Math.max(100, ...current, ...visible),
-    min = Math.min(0, ...current, ...visible);
+  // Round the axis in minor currency units, never the inspected amounts.
+  const high = Math.max(100, ...current, ...visible),
+    low = Math.min(0, ...current, ...visible);
+  const rawStep = (high - low) / 4;
+  const scale = 10 ** Math.floor(Math.log10(rawStep));
+  const step = Math.ceil(scale * ([1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+    .find((n) => n * scale >= rawStep) ?? 10));
+  const max = Math.ceil(high / step) * step, min = Math.floor(low / step) * step;
+  const ticks = Array.from({ length: (max - min) / step + 1 }, (_, i) => max - i * step);
   const x = (i: number) => (last ? (i * 1000) / last : 500),
     y = (n: number) => 156 - (150 * (n - min)) / (max - min);
   const path = (a: number[], offset = 0) =>
@@ -317,18 +385,18 @@ export function Chart({
     prior[i] < first
       ? "—"
       : (current[i] > previous[i] ? "+" : "") + fmt(current[i] - previous[i]);
-  const info = short(dates[index]) + " · " + fmt(current[index]);
+  const info = short(dates[index]) + " · " + fmt(current[index]) + " " + currency;
   return (
     <section className="plot">
       <div className="row between">
-        <h2>{t("صافي المبيعات اليومي", "Daily net sales")}</h2>
+        <h2>{t("صافي المبيعات اليومي", "Daily net sales")} <bdi>{currency}</bdi></h2>
         <label className="comparison">
           <input
             type="checkbox"
             checked={compare}
             onChange={(e) => toggle(e.target.checked)}
           />
-          {t("مقارنة بالفترة السابقة", "Compare previous period")}
+          {t("مقارنة بالسابق", "Compare prior")}
         </label>
       </div>
       <div className="readout" aria-live="polite">
@@ -366,9 +434,9 @@ export function Chart({
         )}
       </div>
       <div className="graph" dir="ltr">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="gridline" style={{ top: 6 + i * 37.5 }}>
-            <small>{fmt(Math.round(max - (i * (max - min)) / 4))}</small>
+        {ticks.map((value) => (
+          <div key={value} className="gridline" style={{ top: y(value) }}>
+            <small>{fmt(value)}</small>
           </div>
         ))}
         <svg
@@ -381,7 +449,10 @@ export function Chart({
           aria-valuemin={0}
           aria-valuemax={last}
           aria-valuenow={index}
-          aria-valuetext={info + (compare ? " / " + diff(index) : "")}
+          aria-valuetext={info + (compare ? prior[index] < first
+            ? t("، السابق غير متاح", ", prior unavailable")
+            : " / " + short(prior[index]) + " · " + fmt(previous[index]) +
+              t("، الفرق ", ", change ") + diff(index) : "")}
           viewBox="0 0 1000 164"
           preserveAspectRatio="none"
           onKeyDown={(e) => {
@@ -486,6 +557,7 @@ export function Chart({
           {t("جدول الأيام وتحديد يوم", "Daily table and day selection")}
         </summary>
         <Grid
+          label={t("مقارنة المبيعات اليومية", "Daily sales comparison")}
           t={t}
           head={[
             t("اليوم", "Date"),

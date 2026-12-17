@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Line } from "./domain";
 import type { T } from "./ui";
 import { Boxes, ChartColumn, Warehouse } from "lucide-react";
@@ -207,6 +207,7 @@ export function Catalog({
     [vendor, choose] = useState(""),
     [category, filter] = useState(""),
     [limit, more] = useState(24);
+  const searchBox = useRef<HTMLInputElement>(null);
   const selected = stocks.filter(
     ({ l, k }) =>
       (!category || l.category === category) &&
@@ -221,6 +222,7 @@ export function Catalog({
       <div className="row catalogFilters">
         <input
           type="search"
+          ref={searchBox}
           value={query}
           placeholder={t("اسم المنتج أو رمزه", "Product name or SKU")}
           aria-label={t("بحث", "Search")}
@@ -252,12 +254,21 @@ export function Catalog({
               <option key={v}>{v}</option>
             ))}
         </select>
-        <small>
-          {selected.length} / {stocks.length}
+        <small
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className={category || vendor || query ? "catalogMatch" : undefined}
+        >
+          {t("النتائج", "Results")}{" "}
+          <bdi dir="ltr">
+            {selected.length} / {stocks.length}
+          </bdi>
         </small>
         {(category || vendor || query) && (
           <button
             onClick={() => {
+              searchBox.current?.focus();
               search("");
               filter("");
               choose("");
@@ -268,7 +279,10 @@ export function Catalog({
         )}
       </div>
       {!selected.length && (
-        <p>{t("لا توجد منتجات مطابقة", "No matching products")}</p>
+        <p className="supplyEmpty">
+          <Boxes aria-hidden="true" />
+          {t("لا توجد منتجات مطابقة", "No matching products")}
+        </p>
       )}
       <div className="catalog">
         {selected.slice(0, limit).map(({ k, l, ref, sales, qty, incoming }) => (
