@@ -20,7 +20,8 @@ import {
   clearSettings,
 } from "./features";
 import { Bell } from "lucide-react";
-import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef } from "react";
+const Historical = lazy(()=>import("./HistoricalView"));
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -87,7 +88,9 @@ function App() {
     });
   const [custom, customize] = useState(false);
   const [filters, update] = useState<typeof initial>(
-      () => history.state?.sp ?? initial,
+      () => history.state?.sp ?? (["impact","coverage"].includes(page) &&
+        new URLSearchParams(location.search).get("market")==="1"
+          ? {...initial,store:1}:initial),
     ),
     { threshold, weak, sort } = filters;
   const change = (patch: Partial<typeof initial>) => {
@@ -109,13 +112,15 @@ function App() {
     }
     navigate(next);
   }
-  function go(url: string, replace = false) {
+  function go(url: string, replace = false, trialItem?:string) {
     menuOpen(false);
     if (replace) history.replaceState({ sp: filters }, "", url);
     else
       history.pushState(
         {
           sp: filters,
+          trialSource: (url.startsWith("/impact")||url.startsWith("/coverage"))?identity.fingerprint:undefined,
+          trialItem,
           fromProducts: page === "products" && !id && url.startsWith("/products/")
             ? JSON.stringify(filters) : undefined,
           ...(url.startsWith("/draft")
@@ -234,6 +239,9 @@ function App() {
   const store = stores[filters.store] ?? stores[0];
   const scope = identity.fingerprint + "-" + stores.indexOf(store);
 
+  const historical=page==="coverage"||page==="impact";
+  const needsMarket=historical && (!demo || new URLSearchParams(location.search).get("market")==="local") &&
+    history.state?.trialSource!==identity.fingerprint;
   const supply = [
     "stock",
     "orders",
@@ -245,7 +253,7 @@ function App() {
   const active =
     page === "pairs" || page === "priorities"
       ? "insights"
-      : supply
+      : supply || historical
         ? "stock"
         : page === "catalog"
           ? "products"
@@ -316,7 +324,7 @@ function App() {
   const detail = page === "products" && !!id;
   const items = (detail ? products.get(sku ?? "") : lines) ?? [];
   const filtered = weak || page === "insights";
-  const list = Array.from(products, ([k, v]) => ({ k, ...summary(v) }))
+  const list = historical ? [] : Array.from(products, ([k, v]) => ({ k, ...summary(v) }))
     .filter((p) => page !== "reports" || !id || p.k === sku)
     .filter((p) => !filtered || (p.margin !== null && p.margin < threshold))
     .sort((a, b) =>
@@ -604,7 +612,7 @@ function App() {
                 <span className="filterHint">{t("المتجر", "Store")}</span>
                 <select
                   aria-label={t("المتجر", "Store")}
-                  value={filters.store}
+                  value={needsMarket?"":filters.store}
                   onChange={(e) => {
                     change({
                       store: +e.target.value,
@@ -613,9 +621,16 @@ function App() {
                       period: 30,
                     });
                     customize(false);
-                    if (id || page === "draft") go("/" + active);
+                    if (historical) {
+                      const q=new URLSearchParams(location.search);
+                      q.delete("item");
+                      q.set("market",demo?e.target.value:"local");
+                      go("/"+page+(id==="history"?"/history":"")+"?"+q);
+                    }
+                    else if (id || page === "draft") go("/" + active);
                   }}
                 >
+                  {needsMarket&&<option value="" disabled>{t("اختر المتجر","Choose store")}</option>}
                   {stores.map((k, i) => (
                     <option value={i} key={k}>
                       {demo
@@ -628,7 +643,7 @@ function App() {
                   ))}
                 </select>
               </label>
-              <label>
+              {!historical && <><label>
                 <CalendarDays />
                 <span className="filterHint">{t("الفترة", "Period")}</span>
                 <select
@@ -673,12 +688,13 @@ function App() {
                 onClick={() => customize(!custom)}
               >
                 {short(dates[0])} – {short(end)} {end.slice(0, 4)}
-              </button>
+              </button></>}
             </div>
           )}
         </div>
         <CloudReports
           ready={!busy}
+          historical={historical?(needsMarket||id==="history"?"blocked":"cutoff"):undefined}
           scope={{
             demo,
             currency,
@@ -690,13 +706,13 @@ function App() {
           t={t}
           fmt={fmt}
         />
-        {custom && page !== "import" && page !== "count" && (
+        {custom && !historical && page !== "import" && page !== "count" && (
           <DateRange
             key={scope + end + period}
             {...{ first, last, start: dates[0], end, apply, t }}
           />
         )}
-        {!busy && id && !sku && (
+        {!busy && id && !sku && !historical && (
           <p role="alert">
             {t(
               "المرجع غير متاح في هذا الملف والمتجر. اختر المنتج مجددًا.",
@@ -742,7 +758,7 @@ function App() {
           />
         ) : (
           <>
-            {day && page !== "count" && (
+            {day && !historical && page !== "count" && (
               <button className="chip" onClick={() => setDay("")}>
                 {t("اليوم المحدد", "Selected day")} · <bdi>{day}</bdi> ×
               </button>
@@ -901,12 +917,17 @@ function App() {
                 {sku} ×
               </button>
             )}
+            {needsMarket&&<p role="status">{t("اختر المتجر لتأكيد مصدر التجربة على هذا الجهاز.","Choose a store to confirm the local data source.")}</p>}
+            {historical && !needsMarket && !!all.length && <Suspense fallback={<p role="status">…</p>}>
+              <Historical key={JSON.stringify([scope,route])} market={demo?String(stores.indexOf(store)):"local"} go={(url)=>go(url,false,url.includes("market=local")?history.state?.trialItem:undefined)} {...{page,id,all,scope,currency,store,first,last,t,token}} />
+            </Suspense>}
             {supply && (
               <div className="subnav">
                 {[
                   ["stock", t("إعادة الطلب", "Reorder")],
                   ["orders", t("أوامر التوريد", "Purchases")],
                   ["timeline", t("التغطية", "Coverage")],
+                  ["coverage", t("اختبار التوريد", "Backtest")],
                   ["count", t("الجرد", "Count")],
                   ["returns", t("الإرجاع", "Returns")],
                 ].map(([key, title]) => (
@@ -1327,6 +1348,7 @@ function App() {
                       t("الأمان", "Safety"),
                       t("الحالة", "Status"),
                       t("قادم", "Inbound"),
+                      t("محاكاة", "Simulation"),
                     ]}
                     rows={displayed.map(({ k, l, qty, demand, incoming }) => [
                       <input
@@ -1351,6 +1373,7 @@ function App() {
                       l.safety,
                       state(l.onHand, qty),
                       incoming,
+                      <button onClick={()=>go("/impact",false,token(k))}>{t("اختبر","Test")}</button>,
                     ])}
                   />
                 </div>
@@ -1378,6 +1401,7 @@ function App() {
                         </div>
                         {state(l.onHand, qty)}
                       </div>
+                      <button className="link backtestItem" onClick={()=>go("/impact",false,token(k))}>{t("اختبر قرار التوريد","Backtest reorder")}</button>
                       <div className="stockNumbers">
                         <span>
                           {t("المقترح", "Reorder")} <strong>{qty}</strong>

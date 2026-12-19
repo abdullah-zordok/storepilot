@@ -636,3 +636,55 @@ test("review guard rejects repeat, overlap, day change and stale revisions", () 
     /stale review/,
   );
 });
+import {coverage} from "../historical.ts";
+const historical=parse(readFileSync("public/sample.csv","utf8")).lines.filter(l=>l.store==="Riyadh");
+const spec={cut:"2026-11-25",days:14};
+test("historical completeness uses store days, not product days",()=>{
+ const c=coverage(historical,spec);
+ const a=c.rows.find(l=>l.sku==="AUR-101");
+ assert.equal(a.units,91);assert.equal(a.issue,null);
+ assert.ok(coverage(historical,{...spec,cut:"2026-09-25"}).gaps.includes("2026-09-21"));
+ const reason=(rows,cut=spec.cut)=>coverage(rows,{...spec,cut}).rows.find(l=>l.sku==="AUR-101").issue;
+ assert.equal(reason(historical,"2026-11-29"),"end");
+ assert.equal(reason(historical.map(l=>({...l,leadDays:0}))),"zero");
+ assert.equal(reason(historical.filter(l=>l.date!=="2026-11-27")),"gap");
+ assert.equal(reason(historical.filter(l=>l.date!=="2026-11-27"||l.sku!=="AUR-101")),null)
+});
+import {impact,daily} from "../historical.ts";
+test("past proposal vs observed units, cancellations, partial returns and no lookahead",()=>{
+ const run=(rows,days=14)=>impact(rows,{...spec,days}).rows.find(l=>l.sku==="AUR-101");
+ const a=run(historical);
+ assert.deepEqual([a.lead,a.safety,a.onHand,a.units],[4,6,8,91]);
+ assert.deepEqual(a.metric,{end:"2026-11-29",observed:21,proposed:24,matched:19,diff:5});
+ assert.deepEqual(daily(historical,a.sku,"2026-11-26",a.metric.end).map(d=>d.units),[6,0,6,9]);
+ const b=run(historical,7);
+ assert.deepEqual([b.units,b.metric.proposed,b.metric.diff],[46,25,6]);
+ const altered=historical.map(l=>l.date>spec.cut?{...l,qty:4,returnedQty:2,unitCost:null}:l);
+ assert.equal(run(altered).metric.proposed,24);
+ assert.equal(run(altered).metric.observed,altered.filter(l=>l.sku===a.sku&&l.date>spec.cut&&l.status==="paid").length*2);
+ assert.equal(run(historical.filter(l=>l.date!=="2026-11-28")).metric,null);
+});
+import {compare,snapshot} from "../trialStore.ts";
+test("history compares only eligible intersection within one scope",()=>{
+ const a=snapshot("file-1",spec,impact(historical,spec),k=>k);
+ const b={...a,values:[["AUR-101",-2]]};
+ assert.deepEqual(compare(a,b),{left:5,right:2,n:1,omitted:a.values.length+a.excluded-1});
+ assert.throws(()=>compare(a,{...b,scope:"file-2"}));
+ assert.equal(compare(a,{...b,values:[]}).left,null)
+})
+test("historical scopes cannot combine stores, currencies or a later launch",()=>{
+ const row=historical[0];
+ for(const patch of [{store:"other"},{currency:"AED"}])
+ assert.throws(()=>coverage([row,{...row,...patch}],spec),/mixed scope/);
+ const later={...row,sku:"later",leadDays:4,date:"2026-11-26"};
+ assert.equal(impact([...historical,later],spec).rows.find(r=>r.sku==="later").issue,"new");
+ const gap=coverage(historical.filter(l=>l.date!=="2026-11-19"),spec);
+ assert.ok(gap.rows.every(r=>r.zeroDays<=13&&r.issue==="past"))
+})
+test("no measurement before lock and no comparison across cutoffs",()=>{
+ const prior=impact(historical,spec,false);
+ assert.ok(prior.rows.every(l=>l.metric===null));
+ assert.equal(prior.rows.find(l=>l.sku==="AUR-101").proposed,24);
+ const a=snapshot("demo",spec,impact(historical,spec),k=>k);
+ assert.throws(()=>compare(a,{...a,cut:"2026-11-24"}),/cutoff/);
+})

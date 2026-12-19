@@ -1,0 +1,209 @@
+.backtest {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.backtest .subnav {
+  flex-wrap: wrap;
+}
+.btFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 14px;
+}
+.btFilters label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: #415872;
+  font-size: 13px;
+  font-weight: 650;
+}
+.btFilters input,
+.btFilters select {
+  width: 100%;
+  min-width: 0;
+  color: #183955;
+  font-size: 16px;
+}
+.btCoverage {
+  border-inline-start: 4px solid var(--blue);
+  background: #f1f7ff;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  border-radius: 8px;
+}
+.btCoverage p {
+  margin: 0;
+}
+.backtest td {
+  white-space: normal;
+}
+@media (max-width: 600px) {
+  .btFilters {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 6px;
+  }
+  .btFilters input {
+    padding-inline: 4px;
+  }
+  .backtest .subnav button {
+    padding-inline: 8px;
+  }
+}
+.btFocus {
+  scroll-margin-block: 24px;
+}
+.btTrack,
+.btFigures,
+.btDays {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.btFigures > div,
+.btDays span {
+  background: #f2f6fa;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #35516f;
+}
+.btFigures strong {
+  display: block;
+  font: 700 30px/1.3 Arial;
+  color: #123354;
+  text-align: inherit;
+}
+.btFigures div:first-child {
+  background: #e7f2ff;
+}
+.btFigures div:first-child strong {
+  color: var(--blue);
+}
+.btTrack {
+  grid-template-columns: 1fr 1fr;
+  margin-block: 14px;
+}
+.btTrack > div {
+  border-top: 5px solid var(--blue);
+  padding: 10px;
+  background: #f0f7ff;
+}
+.btTrack > div + div,
+.btDays .future {
+  border-color: #168362;
+  background: #e9f7f2;
+}
+.btTrack bdi {
+  display: block;
+  font-size: 13px;
+}
+.btDays {
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+}
+.backtestItem {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .btFigures > div {
+    font-size: 12px;
+    padding: 8px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .btTrack bdi {
+    max-width: 103px;
+    line-height: 1.55;
+  }
+  .btTrack > div {
+    padding: 7px;
+  }
+  .backtest .scroll {
+    margin-inline: 0;
+    margin-bottom: 0;
+  }
+  .backtest td,
+  .backtest th {
+    padding: 6px 4px;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .backtest .link {
+    font-size: 12px;
+    min-height: 44px;
+  }
+}
+.btEntry,
+.btShelf {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-block: 14px;
+}
+.btShelf [role="status"]:not(:empty) {
+  padding: 10px;
+  background: #eef6ff;
+  margin-block: 8px;
+}
+.btShelf .btFilters {
+  display: flex;
+}
+.btShelf .btFilters label {
+  flex: 1 1 215px;
+}
+.btShelf .btFilters select {
+  font-size: 14px;
+}
+.backtest .subnav button {
+  flex: auto;
+}
+
+.backtest th:nth-child(2) {
+  min-width: 54px;
+}
+.backtest td:first-child {
+  min-width: 66px;
+}
+.backtest .btFigures strong:dir(ltr) {
+  text-align: left;
+}
+[dir="rtl"] .backtest .btFigures strong:dir(ltr) {
+  text-align: right;
+}
+.backtest .btTrack bdi {
+  margin-inline: auto;
+}
+.btCoverage > span > bdi {
+  display: inline-block;
+}
+.btMeans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.btMeans div {
+  background: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #415872;
+  font-size: 13px;
+}
+.btMeans strong {
+  display: block;
+  color: #104982;
+  font-size: 18px;
+}
+@media (max-width: 600px) {
+  .backtest .btTrack > div {
+    text-align: center;
+  }
+  .backtest .scroll {
+    margin-left: 9px;
+  }
+  .btCoverage {
+    padding-inline: 16px;
+  }
+}

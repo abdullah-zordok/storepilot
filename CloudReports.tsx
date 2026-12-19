@@ -3,8 +3,9 @@ import type { SavedReport } from "./reportSchema.ts";
 import { mountCloud } from "./cloud/client.ts";
 import { captureReport, type Scope, type Selection } from "./reportData.ts";
 import type { T } from "./ui";
+import { shift } from "./domain";
 const key = "storepilot:restored-report:v1";
-let latest: Scope | null = null;
+let latest: (() => Scope | null) | null = null;
 let mounted = false;
 const tr: T = (a, b) =>
   document.documentElement.lang.startsWith("ar") ? a : b;
@@ -26,6 +27,8 @@ function choose(s: Scope) {
           )
         : tr("ملف محلي · مجاميع المتجر فقط", "Local file · store totals only"),
       s.currency,
+      s.all[0].store,
+      s.start + " → " + shift(s.start, s.days - 1),
       s.days + " " + tr("يوم", "days"),
     ].join(" · ");
     const privacy = document.createElement("p");
@@ -62,10 +65,24 @@ function connect() {
   mounted = true;
   mountCloud({
     async capture() {
-      const s = latest;
-      if (!s || !s.all.length) throw Error("422");
+      const read = latest;
+      const s = read?.();
+      if (!s || !s.all.length) {
+        window.alert(
+          tr(
+            "افتح فترة حساب صالحة من قياس الفرق لحفظ مجاميع التقرير فقط.",
+            "Open a valid calculation window in Impact to save report totals only.",
+          ),
+        );
+        throw Error("422");
+      }
       const selection = await choose(s);
-      if (latest !== s) throw Error("422");
+      if (
+        latest !== read ||
+        read?.()?.start !== s.start ||
+        read?.()?.days !== s.days
+      )
+        throw Error("422");
       return captureReport(s, selection);
     },
     async restore(state) {
@@ -84,12 +101,14 @@ function connect() {
   });
 }
 export function CloudReports({
+  historical,
   scope,
   ready,
   t,
   fmt,
 }: {
   scope: Scope;
+  historical?: "blocked" | "cutoff";
   ready: boolean;
   t: T;
   fmt: (v: number | null) => string;
@@ -105,12 +124,34 @@ export function CloudReports({
     void readCopy().catch(() => setCopy(null));
   }, []);
   useEffect(() => {
-    latest = ready ? scope : null;
+    latest = ready
+      ? () => {
+          if (!historical) return scope;
+          if (historical === "blocked") return null;
+          const q = new URLSearchParams(location.search);
+          const cut = q.get("cut") || "",
+            days = Number(q.get("days"));
+          if (![7, 14, 30].includes(days) || !/^20\d\d-\d\d-\d\d$/.test(cut))
+            return null;
+          const start = shift(cut, 1 - days);
+          const windowLines = scope.all.filter(
+            (l) => l.date >= start && l.date <= cut,
+          );
+          if (new Set(windowLines.map((l) => l.date)).size !== days)
+            return null;
+          return {
+            ...scope,
+            start,
+            days,
+            lines: windowLines.filter((l) => l.status === "paid"),
+          };
+        }
+      : null;
     if (ready) connect();
     return () => {
       latest = null;
     };
-  }, [ready, scope]);
+  }, [ready, scope, historical]);
   if (!copy) return null;
   const pct = (v: number | null) => (v === null ? "—" : v + "%");
   return (

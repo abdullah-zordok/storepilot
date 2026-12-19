@@ -111,3 +111,11 @@ test("imported data only exports opted-in totals, never IDs, raw fields, rows or
     if (c === "stock") assert.equal(input.sales, undefined);
   }
 });
+test("private historical trial data cannot enter the guest report",()=>{
+ const lines=parse(readFileSync("public/sample.csv","utf8")).lines.filter(l=>l.store==="Riyadh").map(l=>({...l,sku:"PRIVATE-CSV",customerKey:"PRIVATE-ID"}));
+ const scope={all:lines,lines,demo:false,currency:"SAR",days:90,start:"2026-09-01",trialId:"LOCAL-ONLY"};
+ const input=captureReport(scope,"both");
+ assert.deepEqual(Object.keys(input),["source","filters","sales","inventory"]);
+ assert.doesNotMatch(JSON.stringify([input,project(input,null)]),/PRIVATE|LOCAL-ONLY/);
+ assert.throws(()=>project({...input,trialId:scope.trialId},null))
+});

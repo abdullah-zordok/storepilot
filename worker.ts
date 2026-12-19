@@ -1,4 +1,5 @@
-import { parse } from "./domain";
+import { parse, type Line } from "./domain";
+let source: Line[] | undefined;
 const digest = async (s: string) =>
   Array.from(
     new Uint8Array(
@@ -6,8 +7,18 @@ const digest = async (s: string) =>
     ),
     (n) => n.toString(16).padStart(2, "0"),
   ).join("");
-onmessage = async ({ data: { file, map, salt } }) => {
+import { impact } from "./historical.ts";
+onmessage = async ({ data: { file, map, salt, historical } }) => {
   try {
+    if (historical) {
+      if (historical.lines) source = historical.lines;
+      if (!source) throw Error("source");
+      postMessage({
+        request: historical.request,
+        result: impact(source, historical.spec, historical.reveal),
+      });
+      return;
+    }
     if (file.size > 5000000) throw Error();
     const str = new TextDecoder("utf-8", { fatal: true }).decode(
       await file.arrayBuffer(),
