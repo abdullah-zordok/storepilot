@@ -194,9 +194,6 @@
 .rtHead select {
   min-width: 0;
 }
-.batchReturn {
-  color: var(--blue);
-}
 @media (max-width: 940px) {
   .rtGrid {
     gap: 15px;
@@ -228,9 +225,6 @@
   }
 }
 @media (max-width: 700px) {
-  .subnav:has(button:nth-child(5)) {
-    grid-template-columns: 1fr 1.3fr 1.1fr 0.8fr 1fr;
-  }
   .rtGrid {
     grid-template-columns: 100%;
     margin-top: 12px;
@@ -305,13 +299,5 @@
   }
   .rt h2 {
     font-size: 16px;
-  }
-}
-@media (max-width: 700px) {
-  .countOrigin dl:has(div:nth-child(5)) {
-    grid-template-columns: 1fr 1fr;
-  }
-  .countOrigin dl:has(div:nth-child(5)) > div:nth-child(2) {
-    border: 0;
   }
 }

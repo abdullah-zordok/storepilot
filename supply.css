@@ -802,3 +802,24 @@
   .draftFeedback, .receiveNote { padding: 9px; font-size: 13px; }
   .catalogFilters:not(:has(button)) small { font-size: 11px; }
 }
+.countLink {
+  color: var(--blue);
+}
+.batchReturn {
+  color: var(--blue);
+}
+@media (max-width: 700px) {
+  .subnav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 12px;
+  }
+  .subnav button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  .subnav:has(button:nth-child(5)) {
+    grid-template-columns: 1fr 1.3fr 1.1fr 0.8fr 1fr;
+  }
+}

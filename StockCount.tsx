@@ -1,3 +1,4 @@
+import "./count.css";
 import { useRef, useState } from "react";
 import {
   ClipboardCheck,

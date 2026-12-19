@@ -1,15 +1,9 @@
 import { CloudReports } from "./CloudReports";
-import { ReturnSpeed } from "./ReturnSpeed";
+import { deferredView } from "./deferredView";
 import { visits } from "./retention";
 import { UnitSimulation } from "./UnitSimulation";
-import { Catalog } from "./Catalog";
-import { Draft, Orders, Timeline } from "./Purchasing";
-import { Priorities } from "./PriorityBoard";
 import { useBook } from "./useBook";
 import { balance } from "./supply";
-import { SupplierReturns } from "./SupplierReturns";
-
-import { StockCount } from "./StockCount";
 
 import {
   Alerts,
@@ -20,8 +14,7 @@ import {
   clearSettings,
 } from "./features";
 import { Bell } from "lucide-react";
-import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef } from "react";
-const Historical = lazy(()=>import("./HistoricalView"));
+import { useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -46,13 +39,31 @@ import {
 import "@fontsource-variable/noto-sans-arabic";
 import "./style.css";
 import "./supply.css";
-import "./count.css";
-import "./returns.css";
 import "./basket.css";
-import { BasketAnalysis } from "./BasketAnalysis";
 import { summary, group, shift, csv, reorder, type Line } from "./domain";
 import { storage, read, sample, type Source, type Batch } from "./store";
-import { Grid, Importer, Chart } from "./ui";
+import { Grid, Chart } from "./ui";
+
+import { Importer, ImportDetails } from "./Importer";
+const Historical = deferredView(() => import("./HistoricalView").then(m => m.default));
+const ReturnSpeed = deferredView(() => import("./ReturnSpeed").then(m => m.ReturnSpeed));
+const Catalog = deferredView(() => import("./Catalog").then(m => m.Catalog));
+const BasketAnalysis = deferredView(() => import("./BasketAnalysis").then(m => m.BasketAnalysis));
+const Priorities = deferredView(() => import("./PriorityBoard").then(m => m.Priorities));
+const StockCount = deferredView(() => import("./StockCount").then(m => m.StockCount));
+const SupplierReturns = deferredView(() => import("./SupplierReturns").then(m => m.SupplierReturns));
+const purchasing = () => import("./Purchasing");
+const Draft = deferredView(() => purchasing().then(m => m.Draft));
+const Orders = deferredView(() => purchasing().then(m => m.Orders));
+const Timeline = deferredView(() => purchasing().then(m => m.Timeline));
+const views = new Map<string, {prepare(): void}>([
+  // These next steps are directly accessible from their parent pages.
+  ["products", Catalog], ["stock", Draft],
+  ["import", ImportDetails], ["customers", ReturnSpeed], ["catalog", Catalog],
+  ["pairs", BasketAnalysis], ["priorities", Priorities], ["count", StockCount],
+  ["returns", SupplierReturns], ["draft", Draft], ["orders", Orders],
+  ["timeline", Timeline], ["impact", Historical], ["coverage", Historical],
+]);
 const path = () => location.pathname.split("/").filter(Boolean);
 const get = (k: string) => {
   try {
@@ -77,6 +88,9 @@ function App() {
   const t = (ar: string, eng: string) => (en ? eng : ar);
   const [route, navigate] = useState(path),
     [page = "overview", id] = route;
+  useEffect(() => {
+    if (page !== "products" || !id) views.get(page)?.prepare();
+  }, [page, id]);
   const [data, load] = useState<Line[]>([]),
     [demo, label] = useState(true),
     [batch, stage] = useState<Batch & { source: Source }>();
@@ -294,17 +308,19 @@ function App() {
   const total = summary(lines),
     old = summary(before);
   const locale = en ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn";
+  const formats = useMemo(() => ({
+    decimal: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+    change: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    date: new Intl.DateTimeFormat(locale, {
+      day: "numeric", month: "short", timeZone: "UTC",
+    }),
+  }), [locale]);
   const num = (n: number, d = 2) =>
-    n.toLocaleString(locale, { maximumFractionDigits: d });
+    (d === 1 ? formats.change : formats.decimal).format(n);
   const fmt = (n: number | null) =>
     n === null ? t("غير مكتمل", "Incomplete") : num(n / 100);
   const pct = (n: number | null) => (n === null ? "—" : num(n) + "%");
-  const short = (d: string) =>
-    new Date(d).toLocaleDateString(locale, {
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    });
+  const short = (d: string) => formats.date.format(new Date(d));
   const spanLabel = (ds: string[]) =>
     ds.length === 1 ? short(ds[0]) : short(ds[0]) + " – " + short(ds[ds.length - 1]);
   const product = t("المنتج", "Product"),
@@ -411,23 +427,31 @@ function App() {
           sales,
           profit,
         ]}
-        rows={items.map((l) => [
-          l.row,
-          l.date,
-          l.orderId,
-          detail ? l.sku : open(l.sku),
-          l.qty,
-          l.returnedQty,
-          fmt(l.unitPrice),
-          fmt(l.netDiscount),
-          fmt(l.unitCost),
-          fmt(summary([l]).sales),
-          fmt(summary([l]).profit),
-        ])}
+        rows={{
+          length: items.length,
+          render: (index) => {
+            const l = items[index];
+            const totals = summary([l]);
+            return [
+              l.row,
+              l.date,
+              l.orderId,
+              detail ? l.sku : open(l.sku),
+              l.qty,
+              l.returnedQty,
+              fmt(l.unitPrice),
+              fmt(l.netDiscount),
+              fmt(l.unitCost),
+              fmt(totals.sales),
+              fmt(totals.profit),
+            ];
+          },
+        }}
       />
     </>
   );
-  const inventory = group(all, "sku");
+  const usesStock = supply || ["pairs", "priorities", "alerts", "catalog"].includes(page);
+  const inventory = group(usesStock ? all : [], "sku");
   const po = useBook(scope, {
     store,
     currency,
@@ -436,14 +460,8 @@ function App() {
       const k = unique.find((k) => token(k) === ref);
       return k ? inventory.get(k)?.[0] : undefined;
     },
-  });
-  const stocks = !(
-    supply ||
-    page === "pairs" ||
-    page === "priorities" ||
-    page === "alerts" ||
-    page === "catalog"
-  )
+  }, usesStock);
+  const stocks = !usesStock
     ? []
     : unique
         .map((k) => {
@@ -563,6 +581,8 @@ function App() {
               <button
                 key={key}
                 data-page={key}
+                onPointerEnter={() => views.get(key)?.prepare()}
+                onFocus={() => views.get(key)?.prepare()}
                 aria-current={active === key ? "page" : undefined}
                 className={active === key ? "active" : ""}
                 onClick={() => go("/" + key)}
@@ -918,9 +938,9 @@ function App() {
               </button>
             )}
             {needsMarket&&<p role="status">{t("اختر المتجر لتأكيد مصدر التجربة على هذا الجهاز.","Choose a store to confirm the local data source.")}</p>}
-            {historical && !needsMarket && !!all.length && <Suspense fallback={<p role="status">…</p>}>
+            {historical && !needsMarket && !!all.length &&
               <Historical key={JSON.stringify([scope,route])} market={demo?String(stores.indexOf(store)):"local"} go={(url)=>go(url,false,url.includes("market=local")?history.state?.trialItem:undefined)} {...{page,id,all,scope,currency,store,first,last,t,token}} />
-            </Suspense>}
+            }
             {supply && (
               <div className="subnav">
                 {[

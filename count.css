@@ -1,6 +1,3 @@
-.countLink {
-  color: var(--blue);
-}
 .countHeading {
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
@@ -200,16 +197,6 @@
   }
 }
 @media (max-width: 700px) {
-  .subnav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-    margin-bottom: 12px;
-  }
-  .subnav button {
-    font-size: 11px;
-    padding-inline: 1px;
-  }
   .countColumns {
     display: block;
     margin-top: 12px;
@@ -343,5 +330,13 @@ main:has(.countPage) .dateButton {
   .countInputs label,
   .variance {
     min-width: 0;
+  }
+}
+@media (max-width: 700px) {
+  .countOrigin dl:has(div:nth-child(5)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .countOrigin dl:has(div:nth-child(5)) > div:nth-child(2) {
+    border: 0;
   }
 }

@@ -43,15 +43,17 @@ function write(
     };
   });
 }
-export function useBook(scope: string, source: IncreaseSource) {
+export function useBook(scope: string, source: IncreaseSource, needed: boolean) {
   const [state, set] = useState({ scope: "", book: blank() }),
     [error, fail] = useState(false),
     [saving, busy] = useState(false);
   const ready = state.scope === scope;
+  // Defer the first read, then keep the loaded ledger in sync across tabs.
+  const enabled = needed || ready;
   const book = ready ? state.book : blank();
   useEffect(() => {
     let mounted = true;
-    if (scope.length < 10) return;
+    if (!enabled || scope.length < 10) return;
     const refresh = () =>
       write(scope)
         .then((b) => {
@@ -72,7 +74,7 @@ export function useBook(scope: string, source: IncreaseSource) {
       mounted = false;
       window.removeEventListener("focus", refresh);
     };
-  }, [scope]);
+  }, [scope, enabled]);
   async function dispatch(c: Command) {
     if (!ready || saving) return false;
     busy(true);
