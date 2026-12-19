@@ -1,49 +1,17 @@
 import { useEffect, useState, useCallback } from "react";
-import { blank, check, transition, type Book, type Command } from "./supply";
-import { recheckIncrease, type IncreaseSource } from "./priorities";
-function write(
+import { blank } from "./stockBalance";
+import type { Command } from "./supply";
+import type { IncreaseSource } from "./priorities";
+import type { write as writeBook } from "./bookStore";
+
+// Resolve the module before opening a transaction so the revision check and write remain atomic.
+const write: typeof writeBook = async (...args) =>
+  (await import("./bookStore")).write(...args);
+export function useBook(
   scope: string,
-  rev?: number,
-  c?: Command,
-  source?: IncreaseSource,
+  source: IncreaseSource,
+  needed: boolean,
 ) {
-  return new Promise<Book>((resolve, reject) => {
-    const req = indexedDB.open("storepilot", 1);
-    req.onerror = req.onblocked = () => reject();
-    req.onupgradeneeded = () => req.result.createObjectStore("local");
-    req.onsuccess = () => {
-      const db = req.result,
-        key = "po1:" + scope,
-        tx = db.transaction("local", c ? "readwrite" : "readonly"),
-        table = tx.objectStore("local");
-      const read = table.get(key);
-      let result: Book;
-      read.onsuccess = () => {
-        try {
-          const current = check(read.result ?? blank());
-          const now = Date.now();
-          const context =
-            c?.op === "increase" && source
-              ? recheckIncrease(current, c, source, now)
-              : undefined;
-          result = c ? transition(current, rev!, c, now, context) : current;
-          if (c) table.put(result, key);
-        } catch {
-          tx.abort();
-        }
-      };
-      tx.oncomplete = () => {
-        db.close();
-        resolve(result);
-      };
-      tx.onabort = tx.onerror = () => {
-        db.close();
-        reject();
-      };
-    };
-  });
-}
-export function useBook(scope: string, source: IncreaseSource, needed: boolean) {
   const [state, set] = useState({ scope: "", book: blank() }),
     [error, fail] = useState(false),
     [saving, busy] = useState(false);

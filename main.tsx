@@ -1,9 +1,8 @@
 import { CloudReports } from "./CloudReports";
 import { deferredView } from "./deferredView";
 import { visits } from "./retention";
-import { UnitSimulation } from "./UnitSimulation";
 import { useBook } from "./useBook";
-import { balance } from "./supply";
+import { balance, costSource } from "./stockBalance";
 
 import {
   Alerts,
@@ -45,6 +44,8 @@ import { storage, read, sample, type Source, type Batch } from "./store";
 import { Grid, Chart } from "./ui";
 
 import { Importer, ImportDetails } from "./Importer";
+const SlowStock = deferredView(() => import("./SlowStockView").then(m => m.SlowStock));
+const UnitSimulation = deferredView(() => import("./UnitSimulation").then(m => m.UnitSimulation));
 const Historical = deferredView(() => import("./HistoricalView").then(m => m.default));
 const ReturnSpeed = deferredView(() => import("./ReturnSpeed").then(m => m.ReturnSpeed));
 const Catalog = deferredView(() => import("./Catalog").then(m => m.Catalog));
@@ -58,7 +59,7 @@ const Orders = deferredView(() => purchasing().then(m => m.Orders));
 const Timeline = deferredView(() => purchasing().then(m => m.Timeline));
 const views = new Map<string, {prepare(): void}>([
   // These next steps are directly accessible from their parent pages.
-  ["products", Catalog], ["stock", Draft],
+  ["slow-stock", SlowStock], ["products", Catalog], ["stock", Draft],
   ["import", ImportDetails], ["customers", ReturnSpeed], ["catalog", Catalog],
   ["pairs", BasketAnalysis], ["priorities", Priorities], ["count", StockCount],
   ["returns", SupplierReturns], ["draft", Draft], ["orders", Orders],
@@ -89,7 +90,8 @@ function App() {
   const [route, navigate] = useState(path),
     [page = "overview", id] = route;
   useEffect(() => {
-    if (page !== "products" || !id) views.get(page)?.prepare();
+    if (page === "products" && id) UnitSimulation.prepare();
+    else views.get(page)?.prepare();
   }, [page, id]);
   const [data, load] = useState<Line[]>([]),
     [demo, label] = useState(true),
@@ -248,11 +250,11 @@ function App() {
     ["reports", t("التقارير", "Reports"), Files],
     ["import", t("استيراد", "Import"), Upload],
   ] as const;
-  const stores = [...new Set(data.map((l) => l.store))].sort();
-  stores.reverse();
+  const stores = useMemo(() => [...new Set(data.map((l) => l.store))].sort().reverse(), [data]);
   const store = stores[filters.store] ?? stores[0];
   const scope = identity.fingerprint + "-" + stores.indexOf(store);
 
+  const slow = page === "slow-stock";
   const historical=page==="coverage"||page==="impact";
   const needsMarket=historical && (!demo || new URLSearchParams(location.search).get("market")==="local") &&
     history.state?.trialSource!==identity.fingerprint;
@@ -267,16 +269,21 @@ function App() {
   const active =
     page === "pairs" || page === "priorities"
       ? "insights"
-      : supply || historical
+      : supply || historical || slow
         ? "stock"
         : page === "catalog"
           ? "products"
           : page;
-  const all = data.filter((l) => l.store === store);
+  const all = useMemo(() => data.filter(l => l.store === store), [data, store]);
   const currency = all[0]?.currency ?? "SAR";
-  const range = all.map((l) => l.date).sort();
-  const last = range.at(-1) ?? "2026-01-01",
-    first = range[0] ?? last;
+  const { first, last } = useMemo(() => {
+    let first = all[0]?.date ?? "2026-01-01", last = first;
+    for (const l of all) {
+      if (l.date < first) first = l.date;
+      if (l.date > last) last = l.date;
+    }
+    return { first, last };
+  }, [all]);
   const end =
     filters.until >= first && filters.until <= last ? filters.until : last;
   const period = Math.max(1, Math.min(filters.period, days(first, end), 366));
@@ -294,7 +301,7 @@ function App() {
       shift(end, i - period + 1),
     ),
     prior = dates.map((d) => shift(d, -period));
-  const paid = all.filter((l) => l.status === "paid");
+  const paid = slow ? [] : all.filter((l) => l.status === "paid");
   const byDate = group(paid, "date");
   const series = (ds: string[]) =>
     ds.map((d) => summary(byDate.get(d) ?? []).sales);
@@ -334,7 +341,7 @@ function App() {
     discount = t("الخصم", "Discount"),
     missing = t("تكلفة ناقصة", "Missing cost");
   const products = group(lines, "sku"),
-    unique = [...new Set(all.map((l) => l.sku))];
+    unique = useMemo(() => slow ? [] : [...new Set(all.map((l) => l.sku))], [all, slow]);
   const token = (k: string) => identity.refs.get(JSON.stringify([store, k]));
   const sku = unique.find((k) => token(k) === id);
   const detail = page === "products" && !!id;
@@ -460,7 +467,7 @@ function App() {
       const k = unique.find((k) => token(k) === ref);
       return k ? inventory.get(k)?.[0] : undefined;
     },
-  }, usesStock);
+  }, usesStock || slow);
   const stocks = !usesStock
     ? []
     : unique
@@ -476,15 +483,7 @@ function App() {
           };
           const s = summary(products.get(k) ?? []),
             d = day ? 1 : period;
-          const cost =
-            rows
-              .filter((r) => r.status === "paid")
-              .sort(
-                (a, b) =>
-                  b.date.localeCompare(a.date) ||
-                  a.orderId.localeCompare(b.orderId) ||
-                  a.lineId.localeCompare(b.lineId),
-              )[0]?.unitCost ?? null;
+          const cost = rows.reduce<Line | undefined>(costSource, undefined)?.unitCost ?? null;
           return {
             k,
             l,
@@ -663,7 +662,7 @@ function App() {
                   ))}
                 </select>
               </label>
-              {!historical && <><label>
+              {!historical && !slow && <><label>
                 <CalendarDays />
                 <span className="filterHint">{t("الفترة", "Period")}</span>
                 <select
@@ -714,7 +713,7 @@ function App() {
         </div>
         <CloudReports
           ready={!busy}
-          historical={historical?(needsMarket||id==="history"?"blocked":"cutoff"):undefined}
+          historical={slow?"blocked":historical?(needsMarket||id==="history"?"blocked":"cutoff"):undefined}
           scope={{
             demo,
             currency,
@@ -726,7 +725,7 @@ function App() {
           t={t}
           fmt={fmt}
         />
-        {custom && !historical && page !== "import" && page !== "count" && (
+        {custom && !slow && !historical && page !== "import" && page !== "count" && (
           <DateRange
             key={scope + end + period}
             {...{ first, last, start: dates[0], end, apply, t }}
@@ -778,7 +777,7 @@ function App() {
           />
         ) : (
           <>
-            {day && !historical && page !== "count" && (
+            {day && !slow && !historical && page !== "count" && (
               <button className="chip" onClick={() => setDay("")}>
                 {t("اليوم المحدد", "Selected day")} · <bdi>{day}</bdi> ×
               </button>
@@ -850,7 +849,7 @@ function App() {
                     );
                   })}
                 </section>
-                {prior[0] < range[0] && (
+                {prior[0] < first && (
                   <p>
                     {t(
                       "الأيام السابقة خارج نطاق الملف غير متاحة للمقارنة.",
@@ -920,6 +919,7 @@ function App() {
                 >
                   {t("الكتالوج", "Catalog")}
                 </button>
+                {page === "catalog" && <button onClick={() => go("/slow-stock")}>{t("المخزون الراكد", "Slow stock")}</button>}
               </div>
             )}
             {page === "catalog" && (
@@ -941,10 +941,11 @@ function App() {
             {historical && !needsMarket && !!all.length &&
               <Historical key={JSON.stringify([scope,route])} market={demo?String(stores.indexOf(store)):"local"} go={(url)=>go(url,false,url.includes("market=local")?history.state?.trialItem:undefined)} {...{page,id,all,scope,currency,store,first,last,t,token}} />
             }
-            {supply && (
+            {(supply || slow) && (
               <div className="subnav">
                 {[
                   ["stock", t("إعادة الطلب", "Reorder")],
+                  ["slow-stock", t("المخزون الراكد", "Slow stock")],
                   ["orders", t("أوامر التوريد", "Purchases")],
                   ["timeline", t("التغطية", "Coverage")],
                   ["coverage", t("اختبار التوريد", "Backtest")],
@@ -963,6 +964,15 @@ function App() {
                 ))}
               </div>
             )}
+            {slow && (po.error ? (
+              <section role="alert">
+                <p>{t("تعذّر التحقق من الرصيد المحلي.", "Could not verify local balances.")}</p>
+                <button onClick={() => location.reload()}>{t("إعادة التحميل", "Reload")}</button>
+              </section>
+            ) : po.ready ? (
+              <SlowStock key={scope + demo} {...{all, store, currency, last, demo, t, fmt, download}}
+                book={po.book} refs={identity.refs} scope={[demo, scope, currency].join(":")} />
+            ) : <p role="status">{t("جارٍ التحقق من الرصيد…", "Checking balances…")}</p>)}
             {page === "count" &&
               (!id || sku) &&
               (!po.ready && po.error ? (

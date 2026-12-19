@@ -1,3 +1,5 @@
+import { balance, received, replaced } from "./stockBalance.ts";
+export { balance, blank, received, replaced } from "./stockBalance.ts";
 import { risky, shift } from "./domain.ts";
 export type Item = {
   ref: string;
@@ -118,7 +120,6 @@ function validCount(a: Count) {
     reasons.includes(a.reason)
   );
 }
-export const blank = (): Book => ({ version: 1, rev: 0, orders: [] });
 export type IncreaseContext = {
   store: string;
   currency: string;
@@ -172,8 +173,6 @@ export type Command =
     }
   | { op: "issue" | "cancel"; id: string }
   | { op: "receive"; id: string; totals: Record<string, number> };
-export const received = (o: Order, ref: string) =>
-  o.moves.reduce((n, m) => n + (m.ref === ref ? m.qty : 0), 0);
 export function validVendor(v: string) {
   return (
     typeof v === "string" && v.trim().length > 0 && v.length <= 64 && !risky(v)
@@ -420,45 +419,6 @@ export function transition(
   }
   return check(next);
 }
-export function balance(book: Book, ref: string, now = Date.now()) {
-  let added = 0,
-    incoming = 0;
-  const arrivals: { day: number; qty: number }[] = [];
-  for (const o of book.orders) {
-    const line = o.items.find((i) => i.ref === ref);
-    if (!line) continue;
-    const count = received(o, ref);
-    added += count;
-    if (o.status === "open" && line.qty > count) {
-      const qty = line.qty - count;
-      incoming += qty;
-      arrivals.push({
-        day: Math.max(0, line.lead - Math.floor((now - o.issued) / 86400000)),
-        qty,
-      });
-    }
-  }
-  const adjusted = (book.adjustments ?? []).reduce(
-    (n, a) => (a.ref === ref ? n + a.actual - a.expected : n),
-    0,
-  );
-  let vendorNet = 0,
-    pending = 0;
-  for (const r of book.returns ?? [])
-    if (r.ref === ref) {
-      const outstanding = r.qty - replaced(r);
-      vendorNet -= outstanding;
-      if (r.replace) pending += outstanding;
-    }
-  return {
-    added,
-    adjusted,
-    vendorNet,
-    pending,
-    incoming: incoming + pending,
-    arrivals,
-  };
-}
 export function forecast(
   stock: number,
   daily: number,
@@ -480,8 +440,6 @@ export function forecast(
 export function receiptCode(id: string, index: number) {
   return id + "-" + String(index + 1).padStart(3, "0");
 }
-export const replaced = (r: VendorReturn) =>
-  r.deliveries.reduce((sum, m) => sum + m.qty, 0);
 export function lots(book: Book) {
   const returned = new Map<string, number>();
   for (const r of book.returns ?? [])

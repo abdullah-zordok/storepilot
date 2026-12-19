@@ -688,3 +688,66 @@ test("no measurement before lock and no comparison across cutoffs",()=>{
  const a=snapshot("demo",spec,impact(historical,spec),k=>k);
  assert.throws(()=>compare(a,{...a,cut:"2026-11-24"}),/cutoff/);
 })
+
+import { indexSales, available, analyze, reviewCsv } from "../slowStock.ts";
+import { shift } from "../domain.ts";
+
+const slowEnd = "2026-11-29";
+const recent = (sku, days, patch = {}) => ({
+  ...lines[0], sku, date: shift(slowEnd, -days), orderId: String(days),
+  qty: 2, returnedQty: 0, onHand: 3, unitCost: 100, ...patch,
+});
+const covered = Array.from({length:7},(_,i)=>recent("daily",i,{onHand:0}));
+function stockResult(data, book=blank(), days=7) {
+  const index=indexSales(data, r[0], "SAR", slowEnd);
+  const refs=new Map(data.map(l=>[JSON.stringify([l.store,l.sku]),l.sku]));
+  return analyze(index,available(index, book, refs),days);
+}
+test("slow stock: inclusive window, positive units kept, no resets from cancellation or complete return",()=>{
+  const data=[...covered,recent("slow",7),recent("slow",1,{returnedQty:2}),
+    recent("slow",0,{status:"cancelled"}),recent("new",2,{returnedQty:2}),
+    recent("active",6,{returnedQty:1}),recent("unknown",8,{unitCost:null}),recent("zero",8,{unitCost:0})];
+  const out=stockResult(data);
+  assert.deepEqual(out.counts,{slow:3,short:1,active:1});
+  assert.deepEqual([out.units,out.value,out.unknown],[9,300,1]);
+  const [idle,fresh,active]=out.rows;
+  assert.equal(idle.age,7);
+  assert.equal(idle.sold,0);
+  assert.equal(fresh.reason,"new");
+  assert.equal(fresh.sale,null);
+  assert.equal(active.sold,1);
+  const gap=stockResult(data.filter(l=>l.date!==shift(slowEnd,-3)));
+  assert.equal(gap.missing,1);
+  assert.equal(gap.counts.slow,0);
+  assert.equal(gap.counts.active,1);
+  assert.equal(stockResult(data,blank(),14).rows[0].status,"active");
+  for(const patch of [{store:"elsewhere"},{currency:"AED"},{date:"2026-12-01"}])
+    assert.throws(()=>stockResult([...data,recent("slow",8,patch)]),/mixed scope/);
+  const csvRows=reviewCsv(out.rows,r[0],"SAR",out.start,slowEnd);
+  assert.equal(csvRows[4].at(-1),null);
+  assert.equal(csvRows[5].at(-1),0);
+  assert.throws(()=>csv(reviewCsv([{...idle,name:"=bad"}],r[0],"SAR",out.start,slowEnd)),/unsafe/);
+});
+test("slow stock: uses current ledger, excludes incoming units, deterministic latest cost and no mutations",()=>{
+  const data=[...covered,recent("a",7,{orderId:"B"}),recent("a",7,{orderId:"A",unitCost:205})];
+  const book={...blank(),orders:[{status:"open",issued:Date.now(),items:[{ref:"a",lead:2,qty:20}],moves:[{ref:"a",qty:5}]}],
+    returns:[{ref:"a",qty:2,replace:true,deliveries:[{qty:1}]}],adjustments:[{ref:"a",expected:3,actual:1}]};
+  const snapshot=structuredClone({book,data});
+  for(const order of [data,data.toReversed()]){
+    const out=stockResult(order,book);
+    assert.equal(out.units,5);
+    assert.equal(out.value,1025);
+  }
+  assert.deepEqual({book,data},snapshot);
+  assert.equal(stockResult(data,{...blank(),adjustments:[{ref:"a",expected:3,actual:0}]}).rows.length,0);
+});
+test("slow stock: 30k lines indexed once across windows, Riyadh sample reflects net sales",()=>{
+  const data=Array.from({length:30000},(_,i)=>recent(String(i%100),i%30,{orderId:String(i)}));
+  const out=stockResult(data,blank(),30);
+  assert.equal(out.rows.length,100);
+  assert.equal(out.rows.reduce((n,p)=>n+p.sold,0),60000);
+  const sample=parse(readFileSync("public/sample.csv","utf8")).lines.filter(l=>l.store==="Riyadh");
+  const index=indexSales(sample,"Riyadh","SAR",slowEnd);
+  assert.equal(index.products.get("AUR-101").sale,slowEnd);
+  assert.equal(index.products.get("AUR-101").units[2],summary(sample.filter(l=>l.sku==="AUR-101"&&l.date>="2026-10-31")).units);
+});

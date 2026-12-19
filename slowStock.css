@@ -1,0 +1,280 @@
+.slowStock {
+  overflow-wrap: anywhere;
+}
+.ssHead .row {
+  gap: 8px;
+}
+.ssHead label,
+.ssFilters button {
+  font-size: 13px;
+  font-weight: 650;
+}
+.ssHead summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 13px;
+  display: flex;
+}
+.ssHead {
+  padding-bottom: 8px;
+}
+.ssHead h2 {
+  margin: 0 0 3px;
+}
+.ssNumbers {
+  margin-top: 17px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  background: #f3f8fe;
+  border-radius: 10px;
+  color: #405772;
+  font-weight: 600;
+  padding: 15px 0;
+}
+.ssNumbers > div {
+  padding: 0 22px;
+}
+.ssNumbers > div + div {
+  border-inline-start: 1px solid #cfdfee;
+}
+.ssNumbers strong {
+  display: block;
+  font-size: 24px;
+  color: #102e4e;
+  line-height: 1.5;
+}
+.ssNumbers strong small {
+  font-size: 16px;
+}
+.ssNumbers div:last-child strong {
+  color: var(--blue);
+}
+.ssFilters,
+.ssTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ssFilters button {
+  border-color: transparent;
+  padding: 7px 12px;
+  color: #425873;
+}
+.ssFilters button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--pale);
+  border-color: #adcdf5;
+}
+.ssFilters strong {
+  font-size: 13px;
+}
+.ssTools {
+  margin: 14px 0 6px;
+}
+.ssTools input {
+  flex: 1;
+  min-width: 170px;
+  cursor: text;
+}
+.ssTools select {
+  margin-inline-end: auto;
+}
+.ssList table {
+  margin: 14px 0 0;
+  table-layout: fixed;
+  white-space: normal;
+}
+.ssList :is(td, th) {
+  padding: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  white-space: normal;
+}
+.ssList th:first-child {
+  width: 25%;
+}
+.ssList th:nth-child(2),
+.ssList th:nth-child(5) {
+  width: 18%;
+}
+.ssList th:nth-child(6) {
+  width: 16%;
+}
+.ssList td small {
+  display: block;
+}
+.ssList label {
+  cursor: pointer;
+  min-height: 44px;
+}
+.ssList input[type="checkbox"] {
+  margin: 0;
+  min-height: 19px;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+.ssPicked {
+  background: #f4f9ff;
+}
+.ssTag {
+  background: #e2f5ed;
+  color: #10624b;
+  font-size: 12px;
+  display: inline-block;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-weight: 700;
+}
+[data-status="slow"] .ssTag {
+  background: #ffebe9;
+  color: #9b3025;
+}
+[data-status="short"] .ssTag {
+  background: #eaf0f7;
+  color: #405168;
+}
+.ssEmpty {
+  padding: 25px 0;
+  text-align: center;
+}
+.ssEmpty button {
+  margin: auto;
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .ssTools {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ssTools input,
+  .ssTools select {
+    grid-column: span 3;
+    width: 100%;
+  }
+  .ssTools button {
+    grid-column: span 2;
+  }
+  .ssList :is(td, th) {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .ssHead,
+  .ssList {
+    padding: 14px;
+  }
+  .ssHead {
+    padding-bottom: 4px;
+  }
+  .ssList label {
+    padding-inline-start: 6px;
+  }
+  .ssHead label {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ssNumbers {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+    padding: 12px 0;
+    margin-top: 12px;
+  }
+  .ssNumbers strong {
+    font-size: 20px;
+  }
+  .ssNumbers > div {
+    padding: 0 12px;
+  }
+  .ssNumbers > div:last-child {
+    grid-column: 1/-1;
+    border: none;
+    border-top: 1px solid #cfdfef;
+    margin: 8px 12px 0;
+    padding: 9px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .ssNumbers > div:last-child strong {
+    font-size: 17px;
+  }
+  .ssFilters,
+  .ssTools {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  .ssFilters button,
+  .ssTools button,
+  .ssTools select,
+  .ssTools input {
+    min-width: 0;
+    width: 100%;
+    font-size: 12px;
+    padding-inline: 4px;
+    gap: 4px;
+    grid-column: span 2;
+  }
+  .ssTools input,
+  .ssTools select,
+  .ssFilters button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .ssTools input {
+    padding-inline: 8px;
+  }
+  .ssTools button svg {
+    display: none;
+  }
+  .ssList table,
+  .ssList tbody {
+    display: block;
+  }
+  .ssList thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ssList tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-top: 1px solid var(--line);
+    padding: 12px 0;
+    gap: 4px;
+  }
+  .ssList td {
+    border: 0;
+    padding: 0 4px;
+  }
+  .ssList td:last-child {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: end;
+    align-self: center;
+  }
+  .ssList td[data-label] {
+    display: flex;
+    align-items: center;
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .ssList td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ssList td span small {
+    line-height: 1.4;
+  }
+  .ssList td[data-label] span {
+    text-align: end;
+  }
+}

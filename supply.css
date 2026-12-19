@@ -506,6 +506,18 @@
 .previewTable thead th {
   background: #f8fafc;
 }
+@media (max-width: 960px) {
+  .subnav:has(button:nth-child(7)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .subnav:has(button:nth-child(7)) button {
+    padding-inline: 2px;
+    font-size: 12px;
+    white-space: normal;
+  }
+}
 @media (max-width: 700px) {
   .draft .suppliers {
     gap: 14px;
@@ -819,7 +831,7 @@
     font-size: 11px;
     padding-inline: 1px;
   }
-  .subnav:has(button:nth-child(5)) {
-    grid-template-columns: 1fr 1.3fr 1.1fr 0.8fr 1fr;
+  .subnav:has(button:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
