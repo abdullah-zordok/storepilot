@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Download, Undo2 } from "lucide-react";
 import type { Line } from "./domain";
 import type { Book } from "./supply";
@@ -12,7 +12,7 @@ import {
   type WindowDays,
   type Status,
 } from "./slowStock";
-import { reviewStore } from "./reviewStore";
+import { useReview } from "./useReview";
 import { local } from "./catalogNames";
 import "./slowStock.css";
 
@@ -54,40 +54,7 @@ export function SlowStock({
     [sort, order] = useState("age"),
     [search, find] = useState("");
   const [limit, show] = useState(pageSize);
-  const [review, setReview] =
-    useState<Awaited<ReturnType<typeof reviewStore>>>();
-  const [undo, remember] = useState<string[]>();
-  const [error, fail] = useState(false),
-    [busy, saving] = useState(false);
-  const lock = useRef(false);
-  useEffect(() => {
-    let active = true;
-    reviewStore(scope)
-      .then((r) => {
-        if (active) setReview(r);
-      })
-      .catch(() => {
-        if (active) fail(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [scope]);
-  async function change(next: string[], revert = false) {
-    if (lock.current || !review || error) return;
-    lock.current = true;
-    saving(true);
-    try {
-      const result = await reviewStore(scope, { rev: review.rev, refs: next });
-      setReview(result);
-      remember(revert ? undefined : review.refs);
-    } catch {
-      fail(true);
-    } finally {
-      lock.current = false;
-      saving(false);
-    }
-  }
+  const {busy,error,blocked,picked,change,undo} = useReview(scope,"slow1");
   const index = useMemo(
     () => indexSales(all, store, currency, last),
     [all, store, currency, last],
@@ -100,7 +67,6 @@ export function SlowStock({
     () => analyze(index, items, days),
     [index, items, days],
   );
-  const picked = useMemo(() => new Set(review?.refs), [review]);
   const selected = useMemo(
     () => rows.filter((r) => picked.has(r.ref)),
     [rows, picked],
@@ -138,7 +104,6 @@ export function SlowStock({
     review: t("للمراجعة", "Review"),
   };
   const num = useMemo(() => new Intl.NumberFormat("en"), []);
-  const blocked = busy || !review || error;
   const missingCost = t("تكلفة ناقصة", "Missing cost");
   const labels = [
     t("المنتج", "Product"),

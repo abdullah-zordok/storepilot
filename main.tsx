@@ -5,8 +5,6 @@ import { useBook } from "./useBook";
 import { balance, costSource } from "./stockBalance";
 
 import {
-  Alerts,
-  Views,
   DateRange,
   initial,
   days,
@@ -40,10 +38,13 @@ import "./style.css";
 import "./supply.css";
 import "./basket.css";
 import { summary, group, shift, csv, reorder, type Line } from "./domain";
-import { storage, read, sample, type Source, type Batch } from "./store";
+import { storage, read, sample, takeSource, type Source, type Batch } from "./store";
 import { Grid, Chart } from "./ui";
 
 import { Importer, ImportDetails } from "./Importer";
+const Alerts = deferredView(() => import("./ReportTools").then(m => m.Alerts));
+const Views = deferredView(() => import("./ReportTools").then(m => m.Views));
+const CustomerReturns = deferredView(() => import("./ReturnsInsights").then(m => m.ReturnsInsights));
 const SlowStock = deferredView(() => import("./SlowStockView").then(m => m.SlowStock));
 const UnitSimulation = deferredView(() => import("./UnitSimulation").then(m => m.UnitSimulation));
 const Historical = deferredView(() => import("./HistoricalView").then(m => m.default));
@@ -58,6 +59,7 @@ const Draft = deferredView(() => purchasing().then(m => m.Draft));
 const Orders = deferredView(() => purchasing().then(m => m.Orders));
 const Timeline = deferredView(() => purchasing().then(m => m.Timeline));
 const views = new Map<string, {prepare(): void}>([
+  ["returns-insights", CustomerReturns], ["reports", Views], ["alerts", Alerts],
   // These next steps are directly accessible from their parent pages.
   ["slow-stock", SlowStock], ["products", Catalog], ["stock", Draft],
   ["import", ImportDetails], ["customers", ReturnSpeed], ["catalog", Catalog],
@@ -174,28 +176,18 @@ function App() {
     wait(true);
     warn("");
     try {
-      let stored: Source | undefined;
-      try {
-        stored = await storage();
-      } catch {
-        warn("storage");
-      }
-      if (!stored && get("empty")) {
+      const result = await takeSource();
+      if (!result) throw Error();
+      if (result.storageError) warn("storage");
+      const b = result.batch;
+      if (!b) {
         go("/import", true);
         return;
       }
-      const s: Source = stored ?? (await sample());
-      if (
-        !(s.file instanceof Blob) ||
-        typeof s.demo !== "boolean" ||
-        (s.map && !Array.isArray(s.map))
-      )
-        throw Error();
-      const b = await read(s);
       if (b.errors.length) throw Error();
       identify({ refs: b.refs, fingerprint: b.fingerprint });
       load(b.lines);
-      label(s.demo);
+      label(result.demo ?? true);
     } catch {
       warn("load");
       go("/import", true);
@@ -255,6 +247,7 @@ function App() {
   const scope = identity.fingerprint + "-" + stores.indexOf(store);
 
   const slow = page === "slow-stock";
+  const returnReport = page === "returns-insights";
   const historical=page==="coverage"||page==="impact";
   const needsMarket=historical && (!demo || new URLSearchParams(location.search).get("market")==="local") &&
     history.state?.trialSource!==identity.fingerprint;
@@ -266,7 +259,7 @@ function App() {
     "count",
     "returns",
   ].includes(page);
-  const active =
+  const active = returnReport ? "reports" :
     page === "pairs" || page === "priorities"
       ? "insights"
       : supply || historical || slow
@@ -301,7 +294,7 @@ function App() {
       shift(end, i - period + 1),
     ),
     prior = dates.map((d) => shift(d, -period));
-  const paid = slow ? [] : all.filter((l) => l.status === "paid");
+  const paid = slow || returnReport ? [] : all.filter((l) => l.status === "paid");
   const byDate = group(paid, "date");
   const series = (ds: string[]) =>
     ds.map((d) => summary(byDate.get(d) ?? []).sales);
@@ -341,7 +334,7 @@ function App() {
     discount = t("الخصم", "Discount"),
     missing = t("تكلفة ناقصة", "Missing cost");
   const products = group(lines, "sku"),
-    unique = useMemo(() => slow ? [] : [...new Set(all.map((l) => l.sku))], [all, slow]);
+    unique = useMemo(() => slow || returnReport ? [] : [...new Set(all.map((l) => l.sku))], [all, slow, returnReport]);
   const token = (k: string) => identity.refs.get(JSON.stringify([store, k]));
   const sku = unique.find((k) => token(k) === id);
   const detail = page === "products" && !!id;
@@ -713,7 +706,7 @@ function App() {
         </div>
         <CloudReports
           ready={!busy}
-          historical={slow?"blocked":historical?(needsMarket||id==="history"?"blocked":"cutoff"):undefined}
+          historical={slow||returnReport?"blocked":historical?(needsMarket||id==="history"?"blocked":"cutoff"):undefined}
           scope={{
             demo,
             currency,
@@ -932,6 +925,17 @@ function App() {
                 }}
               />
             )}
+            {(report || returnReport) && (
+              <div className="subnav reportNav">
+                <button aria-pressed={report} onClick={() => go("/reports")}>{t("أداء المنتجات","Product performance")}</button>
+                <button data-testid="open-returns" aria-pressed={returnReport} onClick={() => go("/returns-insights")}>{t("مرتجعات العملاء","Customer returns")}</button>
+              </div>
+            )}
+            {returnReport && (
+              <CustomerReturns key={scope + demo} scope={[demo,scope,currency].join(":")}
+                start={day || dates[0]} end={day || end} refs={identity.refs}
+                {...{store,currency,t,fmt,download,demo,all}} />
+            )}
             {report && id && (
               <button className="chip" onClick={() => go("/reports")}>
                 {sku} ×
@@ -1128,7 +1132,7 @@ function App() {
                 <p role="status">{t("جارٍ تحميل الأرصدة…", "Loading stock…")}</p>
               ))}
             {main && (
-              <section className="productTable">
+              <section className={report ? "productTable reportRows" : "productTable"}>
                 {report && !id && (
                   <Views
                     key={scope}
@@ -1237,10 +1241,13 @@ function App() {
                 )}
                 <Grid
                   label={t("أداء المنتجات", "Product performance")}
+                  labelCells={report}
                   initialLimit={restoreGrid?.count}
                   t={t}
                   head={productHead}
-                  rows={list.map((p) => [
+                  rows={{length:list.length, render:(index) => {
+                    const p=list[index];
+                    return [
                     open(p.k),
                     fmt(p.sales),
                     p.margin === null ? (
@@ -1263,7 +1270,7 @@ function App() {
                     p.returns,
                     fmt(p.discount),
                     fmt(p.cost),
-                  ])}
+                  ];}}}
                 />
               </section>
             )}

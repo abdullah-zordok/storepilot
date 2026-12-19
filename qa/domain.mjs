@@ -751,3 +751,57 @@ test("slow stock: 30k lines indexed once across windows, Riyadh sample reflects 
   assert.equal(index.products.get("AUR-101").sale,slowEnd);
   assert.equal(index.products.get("AUR-101").units[2],summary(sample.filter(l=>l.sku==="AUR-101"&&l.date>="2026-10-31")).units);
 });
+
+import { customerReturns, returnsCsv } from "../customerReturns.ts";
+const outcome = data => customerReturns(data, r[0], "SAR", "2026-11-23", slowEnd);
+test("customer returns: order dates, full and partial returns, cancelled and supplier movements", () => {
+  const base=Array.from({length:14},(_,i)=>recent("ignored",i,{status:"cancelled"}));
+  const source=[...base,
+    recent("A",13,{qty:4,returnedQty:1}),
+    recent("A",7,{qty:6,returnedQty:1}),
+    recent("A",6,{qty:3,returnedQty:3,unitPrice:121}),
+    recent("A",0,{qty:7,returnedQty:2,unitPrice:210,netDiscount:99}),
+    recent("A",0,{qty:20,returnedQty:20,status:"cancelled"}),
+    recent("A",-1,{qty:20,returnedQty:20}),
+    recent("A",14,{qty:20,returnedQty:20}),
+    recent("B",0,{qty:1,unitCost:null}),
+    recent("C",7,{qty:1})
+  ];
+  const copy=structuredClone(source);
+  const a=outcome(source);
+  assert.deepEqual(source,copy);
+  assert.equal(a.current.units,11);
+  assert.equal(a.current.returned,5);
+  assert.equal(a.current.value,783);
+  assert.equal(a.current.rate,500/11);
+  assert.equal(a.rows[0].delta,30);
+  assert.equal(a.rows[1].current.rate,0);
+  assert.equal(a.rows[2].current.rate,null);
+  assert.equal(a.rows[1].delta,null);
+  assert.equal(a.rows[2].delta,null);
+  assert.equal(a.complete,true);
+  const gap=outcome(source.filter(l=>l.date!=="2026-11-21"));
+  assert.deepEqual(gap.covered,[7,6]);
+  assert.equal(gap.delta,null);
+  assert.ok(gap.rows.every(l=>l.delta===null));
+  assert.equal(outcome(base).rows.length,0);
+  assert.equal(outcome(base).current.value,null);
+  assert.equal(outcome([recent("A",1,{unitPrice:0,returnedQty:1})]).current.value,0);
+  assert.equal(outcome([recent("A",1,{unitPrice:null,returnedQty:1})]).current.value,null);
+  for(const patch of [{store:"Dubai"},{currency:"AED"},{returnedQty:3}])
+    assert.throws(()=>outcome([recent("A",1,patch)]));
+  assert.throws(()=>csv(returnsCsv(a,[{...a.rows[0],name:"=BAD"}])),/unsafe/);
+  assert.equal(returnsCsv(a,a.rows)[1][10],50);
+  assert.equal(returnsCsv(a,a.rows)[1][11],7.83);
+  const single=customerReturns(source,r[0],"SAR",slowEnd,slowEnd);
+  assert.deepEqual([single.previous,single.through,single.current.returned],["2026-11-28","2026-11-28",2]);
+});
+test("customer returns: 30k lines agree with independent gross units",()=>{
+ const rows=Array.from({length:30000},(_,i)=>recent("S"+i%500,i%14,{qty:4,returnedQty:i%3,orderId:String(i)}));
+ const a=outcome(rows);
+ const current=summary(rows.filter(l=>l.date>=a.start));
+ assert.equal(a.current.units,current.units+current.returns);
+ assert.equal(a.current.returned,current.returns);
+ assert.equal(a.rows.length,500);
+ assert.equal(a.current.units+a.prior.units,120000);
+});

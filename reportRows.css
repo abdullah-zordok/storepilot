@@ -1,0 +1,66 @@
+/* The report uses all eight cells on a phone, without horizontal panning. */
+@media screen and (max-width: 600px) {
+  .reportRows.productTable .scroll {
+    max-height: none;
+    overflow: visible;
+    /* The guest toolbar stays on the physical left in both languages. */
+    margin: 14px 0 0 12px;
+  }
+  .reportRows.productTable .scroll table,
+  .reportRows tbody {
+    display: block;
+    width: 100%;
+  }
+  .reportRows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .reportRows tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    border-block-start: 1px solid var(--line);
+    padding: 10px 4px 16px;
+  }
+  .reportRows.productTable .scroll tr td {
+    display: block;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    text-align: start;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .reportRows.productTable .scroll tr td:first-child {
+    position: static;
+    align-self: center;
+    background: transparent;
+  }
+  .reportRows.productTable .scroll tr td:nth-child(3) {
+    grid-area: 1 / 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .reportRows td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font:
+      500 12px/1.5 "Noto Sans Arabic Variable",
+      Arial,
+      sans-serif;
+    color: var(--muted);
+  }
+  .reportRows td:nth-child(2) {
+    color: var(--blue);
+  }
+  .reportRows.productTable .scroll .link {
+    padding-inline: 5px;
+    font-size: 15px;
+  }
+}

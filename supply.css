@@ -834,4 +834,11 @@
   .subnav:has(button:nth-child(3):last-child) {
     grid-template-columns: repeat(3, 1fr);
   }
+  .subnav.reportNav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .subnav.reportNav button {
+    font-size: 13px;
+    white-space: normal;
+  }
 }

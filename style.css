@@ -455,6 +455,10 @@ dialog::backdrop {
   text-align: center;
 }
 @media (max-width: 1100px) {
+  .bar.bootBar {
+    align-content: flex-start;
+    min-height: 104px;
+  }
   .bar {
     flex-wrap: wrap;
     padding-top: 8px;
@@ -913,6 +917,9 @@ nav button {
   }
 }
 @media (max-width: 830px) {
+  .bar.bootBar {
+    min-height: 96px;
+  }
   nav {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
