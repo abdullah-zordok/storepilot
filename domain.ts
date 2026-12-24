@@ -41,7 +41,7 @@ export function csv(rows: (string | number | null)[][]) {
     throw Error("unsafe");
   return "\ufeff" + Papa.unparse(rows);
 }
-export function parse(raw: string, map: number[] = []) {
+export function parse(raw: string, map: number[] = [], longest = 64) {
   const result = Papa.parse<string[]>(raw.replace(/^\uFEFF/, ""), {
     delimiter: ",",
     skipEmptyLines: true,
@@ -90,7 +90,7 @@ export function parse(raw: string, map: number[] = []) {
       if (
         r.length !== headers.length ||
         [store, orderId, lineId, sku, customerKey].some(
-          (s) => !s || s.length > 64 || risky(s),
+          (s) => !s || s.length > longest || risky(s),
         )
       )
         return fail(row, "text");
@@ -141,7 +141,7 @@ export function parse(raw: string, map: number[] = []) {
             .filter(([, v]) => !!v),
         ),
         inv = JSON.stringify([h, l, a, extra]);
-      if (Object.values(extra).some((v) => v.length > 64 || risky(v)))
+      if (Object.values(extra).some((v) => v.length > longest || risky(v)))
         return fail(row, "text");
       if (stock.has(key) && stock.get(key) !== inv)
         return fail(row, "inventory");

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --port 4720 --strictPort",
     "build": "tsc && vite build && npm run build:api",
-    "test": "node --test qa/domain.mjs qa/increase.mjs qa/shipment.mjs qa/margin.mjs qa/retention.mjs qa/nextOrder.mjs",
+    "test": "node --test qa/domain.mjs qa/increase.mjs qa/shipment.mjs qa/margin.mjs qa/retention.mjs qa/nextOrder.mjs qa/import.mjs qa/decisions.mjs",
     "verify": "npm test && npm run build && node qa/smoke.mjs",
     "build:api": "tsc -p tsconfig.backend.json && node server/build.mjs",
     "test:api": "node --experimental-strip-types --test qa/domain-cloud.test.mjs && node --experimental-strip-types qa/cloud.mjs",
