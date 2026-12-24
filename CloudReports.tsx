@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SavedReport } from "./reportSchema.ts";
-import { mountCloud } from "./cloud/client.ts";
-import { captureReport, type Scope, type Selection } from "./reportData.ts";
+import { CloudNotice, mountCloud } from "./cloud/client.ts";
+import { captureReport, savable, type Scope, type Selection } from "./reportData.ts";
 import type { T } from "./ui";
 import { shift } from "./domain";
 const key = "storepilot:restored-report:v1";
@@ -43,6 +43,12 @@ function choose(s: Scope) {
       ["both", tr("حفظ التقريرين", "Save both reports")],
       ["", tr("إلغاء", "Cancel")],
     ] as const) {
+      const allowed = savable(s);
+      if (
+        ((value === "sales" || value === "both") && !allowed.sales) ||
+        ((value === "stock" || value === "both") && !allowed.stock)
+      )
+        continue;
       const button = document.createElement("button");
       button.textContent = label;
       button.style.cssText =
@@ -68,14 +74,21 @@ function connect() {
       const read = latest;
       const s = read?.();
       if (!s || !s.all.length) {
-        window.alert(
+        throw new CloudNotice(
           tr(
             "افتح فترة حساب صالحة من قياس الفرق لحفظ مجاميع التقرير فقط.",
             "Open a valid calculation window in Impact to save report totals only.",
           ),
         );
-        throw Error("422");
       }
+      const allowed = savable(s);
+      if (!allowed.sales && !allowed.stock)
+        throw new CloudNotice(
+          tr(
+            "ملفك لا يحتوي على رقم الطلب والمرتجعات أو رصيد المخزون، فلا يمكن حفظ تقرير صحيح.",
+            "Your file lacks order numbers and returns, or stock balances, so no accurate report can be saved.",
+          ),
+        );
       const selection = await choose(s);
       if (
         latest !== read ||

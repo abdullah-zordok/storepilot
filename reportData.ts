@@ -7,8 +7,16 @@ export type Scope = {
   days: number;
   lines: Line[];
   all: Line[];
-  start: string;
+    start: string;
+  // Columns the imported file does not have. Their defaults are never saved.
+  absent?: string[];
 };
+export function savable({ absent = [] }: Pick<Scope, "absent">) {
+  return {
+    sales: !absent.includes("orderId") && !absent.includes("returnedQty"),
+    stock: !absent.includes("onHand"),
+  };
+}
 function totals(lines: Line[]) {
   const { units, returns, sales, cost, orders } = summary(lines);
   return { units, returns, sales, cost, orders };
@@ -16,6 +24,12 @@ function totals(lines: Line[]) {
 // Only this projection crosses the network. Never spread a Line or a filter object.
 export function captureReport(scope: Scope, selection: Selection) {
   const { all, lines, days, currency, demo, start } = scope;
+  const allowed = savable(scope);
+  if (
+    (selection !== "stock" && !allowed.sales) ||
+    (selection !== "sales" && !allowed.stock)
+  )
+    throw Error("422");
   const filters = { currency, days };
   const sales = selection !== "stock",
     stock = selection !== "sales";

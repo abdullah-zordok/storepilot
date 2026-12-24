@@ -4,6 +4,8 @@ type CloudOptions = {
  reset:()=>void|Promise<void>
  summary?:(state:any)=>string
 }
+// A message already written for the person, shown as is.
+export class CloudNotice extends Error{}
 export function mountCloud(options:CloudOptions){
  if(document.getElementById('labs-cloud'))return
  const host=document.createElement('div')
@@ -58,7 +60,15 @@ export function mountCloud(options:CloudOptions){
   busy=on;dialog.querySelectorAll('button').forEach(el=>el.disabled=on)
  }
  dialog.oncancel=e=>{if(busy)e.preventDefault()}
- async function run(action:'save'|'restore'|'clear'|'reset'){
+ type Action='save'|'restore'|'clear'|'reset'
+ const labels:Record<Action,[string,string]>={save:['نعم، احفظ','Yes, save'],restore:['نعم، استبدل','Yes, replace'],clear:['نعم، احذف','Yes, delete'],reset:['نعم، امسح وابدأ','Yes, erase and restart']}
+ function menu(){
+  status.textContent=''
+  actions.replaceChildren(button('حفظ الآن','Save now',()=>run('save')),button('استعادة','Restore',()=>run('restore')),button('حذف النسخة السحابية','Delete cloud copy',()=>run('clear')),button('إعادة ضبط التجربة','Reset demo',()=>run('reset')))
+  ;(actions.firstElementChild as HTMLElement).focus()
+ }
+ // The first press asks inside this panel. Only the second press acts.
+ async function run(action:Action,confirmed=false){
   if(busy)return
   const ask={
    save:tr('حفظ بيانات التجربة الحالية على الخادم؟ لا تدخل بيانات شخصية.','Save this demo to the server? Avoid personal information.'),
@@ -66,8 +76,15 @@ export function mountCloud(options:CloudOptions){
    clear:tr('حذف النسخة السحابية فقط؟','Delete only your cloud copy?'),
    reset:tr('مسح التجربة الحالية ونسختها السحابية والبدء مجددًا؟','Erase this demo and its cloud copy and start again?')
   }
-  if(!window.confirm(ask[action]))return
-  setBusy(true);status.textContent=tr('جارٍ التنفيذ…','Working…')
+  if(!confirmed){
+   status.textContent=ask[action]
+   const back=button('رجوع','Back',menu)
+   const go=button(...labels[action],()=>run(action,true))
+   actions.replaceChildren(go,back)
+   ;(action==='save'?go:back).focus()
+   return
+  }
+  menu();setBusy(true);status.textContent=tr('جارٍ التنفيذ…','Working…')
   try{
    if(action==='save'){
     const state=await options.capture()
@@ -91,14 +108,14 @@ export function mountCloud(options:CloudOptions){
     '413':tr('الحجم يتجاوز حد الحفظ','Save exceeds the size limit'),
     '429':tr('انتظر قليلًا ثم حاول مجددًا','Wait a moment and retry')
    }
-   status.textContent=errors[msg]??tr('لم تكتمل العملية. تقدر تستخدم الموقع محليًا وتعيد المحاولة.','Operation incomplete. Continue locally and retry.')
+   status.textContent=e instanceof CloudNotice?msg:errors[msg]??tr('لم تكتمل العملية. تقدر تستخدم الموقع محليًا وتعيد المحاولة.','Operation incomplete. Continue locally and retry.')
   }finally{setBusy(false)}
  }
  async function open(){
   dialog.dir=tr('rtl','ltr')
   title.textContent=tr('نسختك السحابية','Your cloud copy')
   note.textContent=tr('الحفظ باختيارك. النسخة تخص هذا المتصفح وتُحذف بعد 30 يومًا من عدم الاستخدام. مسح الكوكيز يفقدك الوصول.','Save on demand, tied to this browser. Expires after 30 inactive days. Clearing cookies loses access.')
-  actions.replaceChildren(button('حفظ الآن','Save now',()=>run('save')),button('استعادة','Restore',()=>run('restore')),button('حذف النسخة السحابية','Delete cloud copy',()=>run('clear')),button('إعادة ضبط التجربة','Reset demo',()=>run('reset')))
+  menu()
   footer.replaceChildren(button('إغلاق','Close',()=>dialog.close()))
   dialog.showModal()
   setBusy(true);status.textContent=tr('جارٍ التحقق…','Checking…')

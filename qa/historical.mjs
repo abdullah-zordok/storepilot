@@ -100,9 +100,12 @@ try {
     .waitFor();
   assert.equal(await fresh.locator(".btFocus").count(), 0);
   assert.equal(puts.length, 0);
-  p.on("dialog", (d) => d.accept());
+  p.on("dialog", (d) => {
+    throw Error("Native dialog: " + d.message());
+  });
   await p.locator("#launch").click();
   await button("Save now").click();
+  await button("Yes, save").click();
   const note = await p.locator("dialog:has(#pick-report)").innerText();
   assert.match(note, /Riyadh.*2026-11-12.*2026-11-25/);
   const sent = p.waitForRequest((r) => r.method() === "PUT");
