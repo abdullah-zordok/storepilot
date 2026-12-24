@@ -1,0 +1,60 @@
+.bar {
+  position: relative;
+}
+.navMore {
+  display: contents;
+}
+@media (min-width: 831px) {
+  .bar nav {
+    position: relative;
+  }
+  .bar nav .moreNav {
+    display: flex;
+  }
+  .bar nav .navMore {
+    display: none;
+  }
+  .bar nav[data-open="true"] .navMore {
+    display: grid;
+    position: absolute;
+    z-index: 5;
+    top: calc(100% - 8px);
+    inset-inline-end: 0;
+    min-width: 200px;
+    padding: 6px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px #203d6126;
+  }
+  .bar nav .navMore button {
+    height: 44px;
+    justify-content: flex-start;
+    border-radius: 8px;
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+  .bar nav .navMore .active {
+    box-shadow: none;
+    background: var(--pale);
+  }
+}
+@media (min-width: 831px) and (max-width: 1100px) {
+  nav {
+    overflow: visible;
+  }
+}
+/* Seven stock tools: four daily ones, the rest behind one button. */
+.subnav .subMore {
+  color: var(--blue);
+}
+.notFound {
+  text-align: center;
+  padding-block: 56px;
+}
+.notFound .row {
+  justify-content: center;
+}
+.needsColumn {
+  padding-block: 28px;
+}

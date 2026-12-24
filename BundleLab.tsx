@@ -1,3 +1,4 @@
+import { useTitle } from "./productNames";
 import { useEffect, useRef, useState } from "react";
 import {
   PackagePlus,
@@ -54,6 +55,7 @@ export function BundleLab({
   download,
   close,
 }: Props) {
+  const productTitle = useTitle();
   const modal = useRef<HTMLDialogElement>(null);
   const [plan, planning] = useState(false);
   const planButton = useRef<HTMLButtonElement>(null);
@@ -668,12 +670,12 @@ export function BundleLab({
                     <div>
                       <small>
                         <bdi dir="ltr">
-                          {a.k} × {row.a}
+                          {productTitle(a.k)} × {row.a}
                         </bdi>
                       </small>
                       <small>
                         <bdi dir="ltr">
-                          {b.k} × {row.b}
+                          {productTitle(b.k)} × {row.b}
                         </bdi>
                       </small>
                     </div>

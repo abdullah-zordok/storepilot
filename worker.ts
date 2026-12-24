@@ -1,4 +1,5 @@
-import { parse, type Line } from "./domain";
+import type { Line } from "./domain";
+import { parseFile } from "./importMap.ts";
 let source: Line[] | undefined;
 const digest = async (s: string) =>
   Array.from(
@@ -8,7 +9,7 @@ const digest = async (s: string) =>
     (n) => n.toString(16).padStart(2, "0"),
   ).join("");
 import { impact } from "./historical.ts";
-onmessage = async ({ data: { file, map, salt, historical } }) => {
+onmessage = async ({ data: { file, map, options, salt, historical } }) => {
   try {
     if (historical) {
       if (historical.lines) source = historical.lines;
@@ -23,7 +24,7 @@ onmessage = async ({ data: { file, map, salt, historical } }) => {
     const str = new TextDecoder("utf-8", { fatal: true }).decode(
       await file.arrayBuffer(),
     );
-    const batch = parse(str, map);
+    const batch = parseFile(str, map, options);
     const fingerprint = await digest(
       salt +
         batch.lines

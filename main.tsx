@@ -31,7 +31,9 @@ import {
   SlidersHorizontal,
   ChevronRight,
   ChevronLeft,
-  Printer,
+    Printer,
+  Compass,
+  Minus,
 } from "lucide-react";
 import "@fontsource-variable/noto-sans-arabic";
 import "./style.css";
@@ -40,6 +42,11 @@ import "./basket.css";
 import { summary, group, shift, csv, reorder, type Line } from "./domain";
 import { storage, read, sample, takeSource, type Source, type Batch } from "./store";
 import { Grid, Chart } from "./ui";
+import { kpiChange } from "./kpi";
+import { CostFocus, cuts } from "./CostRanking";
+import { ProductLabel, ProductNames, productTitle } from "./productNames";
+import "./navigation.css";
+import "./reportRows.css";
 
 import { Importer, ImportDetails } from "./Importer";
 const Alerts = deferredView(() => import("./ReportTools").then(m => m.Alerts));
@@ -67,6 +74,11 @@ const views = new Map<string, {prepare(): void}>([
   ["returns", SupplierReturns], ["draft", Draft], ["orders", Orders],
   ["timeline", Timeline], ["impact", Historical], ["coverage", Historical],
 ]);
+const pages = new Set([
+  "overview", "products", "stock", "customers", "insights", "alerts", "reports",
+  "import", "catalog", "pairs", "priorities", "slow-stock", "orders", "timeline",
+  "coverage", "impact", "count", "returns", "draft", "returns-insights",
+]);
 const path = () => location.pathname.split("/").filter(Boolean);
 const get = (k: string) => {
   try {
@@ -84,9 +96,63 @@ const save = (k: string, v: string) => {
   }
 };
 
+const dailyTools = ["stock", "slow-stock", "orders", "count"];
+// A column the file never had is unknown, not zero. Pages built on it say so
+// instead of showing figures from a default.
+const stockPages = [
+  "stock", "orders", "timeline", "draft", "count", "returns", "slow-stock",
+  "coverage", "impact", "priorities", "pairs",
+];
+type Need = "onHand" | "orderId" | "customerKey" | "returnedQty";
+function missingFor(page: string, absent: (f: string) => boolean): Need | undefined {
+  if (stockPages.includes(page) && absent("onHand")) return "onHand";
+  if (["pairs", "customers", "priorities"].includes(page) && absent("orderId")) return "orderId";
+  if (page === "customers" && absent("customerKey")) return "customerKey";
+  if (page === "returns-insights" && absent("returnedQty")) return "returnedQty";
+}
+const needText: Record<Need, [[string, string], [string, string]]> = {
+  onHand: [
+    ["ملفك لا يحتوي على رصيد المخزون", "Your file has no stock balance"],
+    [
+      "هذه الصفحة تحتاج عمود المتاح من كل منتج. لم نفترض أن الرصيد صفر. المبيعات والهوامش متاحة كالمعتاد.",
+      "This page needs an on-hand column for each product. We did not assume zero stock. Sales and margins work as usual.",
+    ],
+  ],
+  orderId: [
+    ["ملفك لا يحتوي على رقم الطلب", "Your file has no order number"],
+    [
+      "نحتاج رقم الطلب لمعرفة ما اشتُري معًا ومن عاد للشراء. المبيعات والهوامش متاحة كالمعتاد.",
+      "Order numbers show what was bought together and who came back. Sales and margins work as usual.",
+    ],
+  ],
+  customerKey: [
+    ["ملفك لا يحتوي على العميل", "Your file has no customer"],
+    [
+      "نحتاج معرّف العميل لحساب تكرار الشراء. المبيعات والهوامش متاحة كالمعتاد.",
+      "Repeat purchases need a customer ID. Sales and margins work as usual.",
+    ],
+  ],
+  returnedQty: [
+    ["ملفك لا يحتوي على المرتجعات", "Your file has no returns"],
+    [
+      "نحتاج الكمية المرتجعة لكل بند لحساب نسبة المرتجع.",
+      "Return rates need the returned quantity on each line.",
+    ],
+  ],
+};
+
 function App() {
   const [menu, menuOpen] = useState(false);
   const toggleMenu = useRef<HTMLButtonElement>(null);
+  const [tools, toolsOpen] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const outside = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.("nav")) menuOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [menu]);
   const [en, language] = useState(get("lang") === "en");
   const t = (ar: string, eng: string) => (en ? eng : ar);
   const [route, navigate] = useState(path),
@@ -100,7 +166,8 @@ function App() {
     [batch, stage] = useState<Batch & { source: Source }>();
   const [busy, wait] = useState(true),
     [error, warn] = useState(""),
-    [identity, identify] = useState<Pick<Batch, "refs" | "fingerprint">>({
+    [identity, identify] = useState<Pick<Batch, "refs" | "fingerprint" | "absent">>({
+      absent: [],
       refs: new Map(),
       fingerprint: "",
     });
@@ -110,7 +177,11 @@ function App() {
         new URLSearchParams(location.search).get("market")==="1"
           ? {...initial,store:1}:initial),
     ),
-    { threshold, weak, sort } = filters;
+    { threshold, weak, sort } = filters,
+    // Views saved before the ranking existed carry no cut.
+    cut = Number.isInteger(filters.cut)
+      ? Math.min(cuts.most, Math.max(cuts.least, filters.cut))
+      : cuts.start;
   const change = (patch: Partial<typeof initial>) => {
     update({ ...filters, ...patch });
   };
@@ -130,7 +201,7 @@ function App() {
     }
     navigate(next);
   }
-  function go(url: string, replace = false, trialItem?:string) {
+  function go(url: string, replace = false, trialItem?:string, cost?: number) {
     menuOpen(false);
     if (replace) history.replaceState({ sp: filters }, "", url);
     else
@@ -138,7 +209,8 @@ function App() {
         {
           sp: filters,
           trialSource: (url.startsWith("/impact")||url.startsWith("/coverage"))?identity.fingerprint:undefined,
-          trialItem,
+                    trialItem,
+          cost,
           fromProducts: page === "products" && !id && url.startsWith("/products/")
             ? JSON.stringify(filters) : undefined,
           ...(url.startsWith("/draft")
@@ -185,7 +257,7 @@ function App() {
         return;
       }
       if (b.errors.length) throw Error();
-      identify({ refs: b.refs, fingerprint: b.fingerprint });
+      identify({ refs: b.refs, fingerprint: b.fingerprint, absent: b.absent });
       load(b.lines);
       label(result.demo ?? true);
     } catch {
@@ -199,7 +271,7 @@ function App() {
     wait(true);
     warn("");
     try {
-      const ticket = previewId.current;
+      const ticket = ++previewId.current;
       const source = await p;
       const b = await read(source);
       if (ticket === previewId.current) stage({ ...b, source });
@@ -224,7 +296,7 @@ function App() {
     }
     save("empty", b ? "" : "yes");
     if (!b) clearSettings();
-    identify({ refs: b?.refs ?? new Map(), fingerprint: b?.fingerprint ?? "" });
+    identify({ refs: b?.refs ?? new Map(), fingerprint: b?.fingerprint ?? "", absent: b?.absent ?? [] });
     load(b?.lines ?? []);
     label(!!b?.source.demo);
     stage(undefined);
@@ -235,12 +307,12 @@ function App() {
   const nav = [
     ["overview", t("نظرة عامة", "Overview"), LayoutDashboard],
     ["products", t("المنتجات", "Products"), Boxes],
-    ["stock", t("المخزون", "Inventory"), Warehouse],
-    ["customers", t("العملاء", "Customers"), Users],
-    ["insights", t("التحليل", "Insights"), ChartNoAxesCombined],
-    ["alerts", t("التنبيهات", "Alerts"), Bell],
-    ["reports", t("التقارير", "Reports"), Files],
+        ["stock", t("المخزون", "Inventory"), Warehouse],
     ["import", t("استيراد", "Import"), Upload],
+    ["reports", t("التقارير", "Reports"), Files],
+    ["insights", t("التحليل", "Insights"), ChartNoAxesCombined],
+    ["customers", t("العملاء", "Customers"), Users],
+    ["alerts", t("التنبيهات", "Alerts"), Bell],
   ] as const;
   const stores = useMemo(() => [...new Set(data.map((l) => l.store))].sort().reverse(), [data]);
   const store = stores[filters.store] ?? stores[0];
@@ -268,6 +340,17 @@ function App() {
           ? "products"
           : page;
   const all = useMemo(() => data.filter(l => l.store === store), [data, store]);
+  const names = useMemo(() => {
+    const m = new Map<string, Line>();
+    for (const l of all) if (!m.has(l.sku)) m.set(l.sku, l);
+    return m;
+  }, [all]);
+  const title = (k: string) => {
+    const l = names.get(k);
+    return l ? productTitle(l, t, demo) : k;
+  };
+  const absent = (field: string) => identity.absent.includes(field);
+  const storeName = absent("store") ? t("متجري", "My store") : store;
   const currency = all[0]?.currency ?? "SAR";
   const { first, last } = useMemo(() => {
     let first = all[0]?.date ?? "2026-01-01", last = first;
@@ -311,12 +394,17 @@ function App() {
   const formats = useMemo(() => ({
     decimal: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
     change: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    money: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     date: new Intl.DateTimeFormat(locale, {
       day: "numeric", month: "short", timeZone: "UTC",
     }),
   }), [locale]);
   const num = (n: number, d = 2) =>
-    (d === 1 ? formats.change : formats.decimal).format(n);
+    (d === 1 ? formats.change : formats.decimal)
+      .format(n)
+      // Arabic formatting puts a mark before the minus sign that pushes it to
+      // the wrong side of the number inside left-to-right figures.
+      .replace(/[\u061c\u200e\u200f]/g, "");
   const fmt = (n: number | null) =>
     n === null ? t("غير مكتمل", "Incomplete") : num(n / 100);
   const pct = (n: number | null) => (n === null ? "—" : num(n) + "%");
@@ -399,7 +487,7 @@ function App() {
       }
       go("/products/" + token(k));
     }}>
-      <bdi>{k}</bdi>
+            <ProductLabel sku={k} />
       {en ? <ChevronRight /> : <ChevronLeft />}
     </button>
   );
@@ -436,11 +524,11 @@ function App() {
               l.row,
               l.date,
               l.orderId,
-              detail ? l.sku : open(l.sku),
+              detail ? <ProductLabel sku={l.sku} /> : open(l.sku),
               l.qty,
-              l.returnedQty,
+                            absent("returnedQty") ? "—" : l.returnedQty,
               fmt(l.unitPrice),
-              fmt(l.netDiscount),
+              absent("netDiscount") ? "—" : fmt(l.netDiscount),
               fmt(l.unitCost),
               fmt(totals.sales),
               fmt(totals.profit),
@@ -528,8 +616,25 @@ function App() {
     go("/import");
     preview(sample());
   };
+  const known = route.length < 3 && pages.has(page);
+  const blocked = known && !!data.length ? missingFor(page, absent) : undefined;
+  const primary = nav.slice(0, 4), more = nav.slice(4);
+  const tab = ([key, label, Icon]: (typeof nav)[number]) => (
+    <button
+      key={key}
+      data-page={key}
+      onPointerEnter={() => views.get(key)?.prepare()}
+      onFocus={() => views.get(key)?.prepare()}
+      aria-current={active === key ? "page" : undefined}
+      className={active === key ? "active" : ""}
+      onClick={() => go("/" + key)}
+    >
+      <Icon />
+      {label}
+    </button>
+  );
   return (
-    <>
+    <ProductNames value={title}>
       <header>
         <div className="bar">
           <button className="brand" dir="ltr" onClick={() => go("/overview")}>
@@ -545,12 +650,10 @@ function App() {
               }
             }}
           >
+            {primary.map(tab)}
             <button
               className={
-                "moreNav " +
-                (["customers", "alerts", "insights", "reports"].includes(active)
-                  ? "active"
-                  : "")
+                "moreNav " + (more.some(([k]) => k === active) ? "active" : "")
               }
               ref={toggleMenu}
               aria-expanded={menu}
@@ -559,9 +662,7 @@ function App() {
                 if (!menu)
                   requestAnimationFrame(() =>
                     document
-                      .querySelector<HTMLButtonElement>(
-                        "nav [data-page=customers]",
-                      )
+                      .querySelector<HTMLButtonElement>(".navMore button")
                       ?.focus(),
                   );
               }}
@@ -569,20 +670,7 @@ function App() {
               {menu ? t("إغلاق", "Close") : t("المزيد", "More")}{" "}
               <span aria-hidden="true">{menu ? "−" : "+"}</span>
             </button>
-            {nav.map(([key, title, Icon]) => (
-              <button
-                key={key}
-                data-page={key}
-                onPointerEnter={() => views.get(key)?.prepare()}
-                onFocus={() => views.get(key)?.prepare()}
-                aria-current={active === key ? "page" : undefined}
-                className={active === key ? "active" : ""}
-                onClick={() => go("/" + key)}
-              >
-                <Icon />
-                {title}
-              </button>
-            ))}
+            <div className="navMore">{more.map(tab)}</div>
           </nav>
 
           <button className="lang" onClick={() => language(!en)}>
@@ -594,7 +682,7 @@ function App() {
       <main>
         {page === "reports" && (
           <p className="printScope">
-            <bdi>{store}</bdi> · {currency} ·{" "}
+            <bdi>{storeName}</bdi> · {currency} ·{" "}
             <bdi>{day || dates[0] + " – " + end}</bdi>{" "}
             {filtered &&
               t(" · هامش أقل من ", " · Margin below ") + threshold + "%"}
@@ -603,13 +691,15 @@ function App() {
         <div className="row between context">
           <div className="row">
             <h1>
-              {detail ? (
-                <bdi>{sku ?? "—"}</bdi>
+              {!known ? (
+                t("الصفحة غير موجودة", "Page not found")
+              ) : detail ? (
+                <ProductLabel sku={sku} />
               ) : (
                 nav.find((v) => v[0] === active)?.[1]
               )}
             </h1>
-            {!!data.length && (
+            {known && !!data.length && (
               <span className="badge">
                 {demo
                   ? t("بيانات تجريبية", "Demo data")
@@ -617,7 +707,7 @@ function App() {
               </span>
             )}
           </div>
-          {data.length > 0 && page !== "import" && (
+          {known && data.length > 0 && page !== "import" && (
             <div className="row controls">
               <label>
                 <Store />
@@ -649,7 +739,9 @@ function App() {
                         ? k === "Dubai"
                           ? t("دبي", "Dubai")
                           : t("الرياض", "Riyadh")
-                        : k}{" "}
+                        : absent("store")
+                          ? storeName
+                          : k}{" "}
                       · {data.find((l) => l.store === k)?.currency}
                     </option>
                   ))}
@@ -689,7 +781,7 @@ function App() {
                     .sort((a, b) => a - b)
                     .map((n) => (
                       <option key={n} value={n}>
-                        {n} {t("يومًا", "days")}
+                        {n} {t(n < 11 ? "أيام" : "يومًا", "days")}
                       </option>
                     ))}
                 </select>
@@ -714,17 +806,18 @@ function App() {
             start: day || dates[0],
             all,
             lines,
+            absent: identity.absent,
           }}
           t={t}
           fmt={fmt}
         />
-        {custom && !slow && !historical && page !== "import" && page !== "count" && (
+        {known && custom && !slow && !historical && page !== "import" && page !== "count" && (
           <DateRange
             key={scope + end + period}
             {...{ first, last, start: dates[0], end, apply, t }}
           />
         )}
-        {!busy && id && !sku && !historical && (
+        {!busy && known && id && !sku && !historical && (
           <p role="alert">
             {t(
               "المرجع غير متاح في هذا الملف والمتجر. اختر المنتج مجددًا.",
@@ -748,12 +841,32 @@ function App() {
             <button onClick={() => warn("")}>×</button>
           </p>
         )}
-        {busy ? (
+        {busy && !(page === "import" && batch) ? (
           <p role="status">{t("جارٍ التحقق…", "Validating…")}</p>
+        ) : !known ? (
+          <section className="notFound">
+            <Compass aria-hidden="true" />
+            <p>
+              {t(
+                "لا توجد صفحة بهذا العنوان. بياناتك المحلية لم تتغير.",
+                "Nothing lives at this address. Your local data is unchanged.",
+              )}{" "}
+              <bdi dir="ltr">{"/" + route.join("/")}</bdi>
+            </p>
+            <div className="row">
+              <button className="primary" onClick={() => go("/overview")}>
+                {t("نظرة عامة", "Overview")}
+              </button>
+              <button onClick={() => go("/products")}>
+                {t("المنتجات", "Products")}
+              </button>
+            </div>
+          </section>
         ) : page === "import" || !data.length ? (
           <Importer
             t={t}
             batch={batch}
+            busy={busy}
             preview={preview}
             confirm={() => commit(batch)}
             clear={() => {
@@ -768,6 +881,14 @@ function App() {
                 commit();
             }}
           />
+        ) : blocked ? (
+          <section className="needsColumn">
+            <h2>{t(...needText[blocked][0])}</h2>
+            <p>{t(...needText[blocked][1])}</p>
+            <button className="primary" onClick={() => go("/import")}>
+              {t("استيراد ملف آخر", "Import another file")}
+            </button>
+          </section>
         ) : (
           <>
             {day && !slow && !historical && page !== "count" && (
@@ -777,6 +898,17 @@ function App() {
             )}
             {page === "overview" && (
               <>
+                <CostFocus
+                  key={scope}
+                  {...{ products, currency, threshold, t, pct }}
+                  fmt={(n) => formats.money.format(n / 100)}
+                  percent={cut}
+                  adjust={(cut) => change({ cut })}
+                  simulate={(k, cost) =>
+                    go("/products/" + token(k), false, undefined, cost)
+                  }
+                  addCosts={() => go("/import")}
+                />
                 <div className="metricWindow">
                   <strong>
                     {day ? t("إجمالي اليوم", "Day total") : t("إجمالي الفترة", "Period total")}
@@ -799,10 +931,7 @@ function App() {
                   ).map(([k, title]) => {
                     const v = total[k],
                       b = old[k],
-                      delta =
-                        v !== null && b !== null && b > 0 && comparable
-                          ? ((v - b) / b) * 100
-                          : null;
+                      delta = comparable ? kpiChange(k, v, b) : null;
                     return (
                       <button key={k} onClick={() => show(true)}>
                         <span>
@@ -822,17 +951,21 @@ function App() {
                             t("لا مقارنة متاحة", "No comparison")
                           ) : (
                             <>
-                              <b
-                                dir="ltr"
-                                className={delta < 0 ? "bad" : "good"}
-                              >
-                                {delta < 0 ? (
+                              <b className={delta.tone}>
+                                {delta.direction === "down" ? (
                                   <ArrowDownRight />
-                                ) : (
+                                ) : delta.direction === "up" ? (
                                   <ArrowUpRight />
+                                ) : (
+                                  <Minus />
                                 )}
-                                {delta >= 0 ? "+" : ""}
-                                {num(delta, 1)}%
+                                <bdi dir="ltr">
+                                  {delta.value > 0 ? "+" : ""}
+                                  {num(delta.value, 1)}
+                                  {delta.unit === "percent" && "%"}
+                                </bdi>
+                                {delta.unit === "points" &&
+                                  t("نقطة مئوية", "pp")}
                               </b>{" "}
                               {t("عن السابقة", "vs prior")}
                             </>
@@ -919,6 +1052,7 @@ function App() {
               <Catalog
                 key={scope}
                 {...{ stocks, t, fmt, currency, demo }}
+                hasStock={!absent("onHand")}
                 go={(url) => {
                   if (url.includes("reports")) change({ weak: false });
                   go(url);
@@ -938,7 +1072,7 @@ function App() {
             )}
             {report && id && (
               <button className="chip" onClick={() => go("/reports")}>
-                {sku} ×
+                {title(sku ?? "—")} ×
               </button>
             )}
             {needsMarket&&<p role="status">{t("اختر المتجر لتأكيد مصدر التجربة على هذا الجهاز.","Choose a store to confirm the local data source.")}</p>}
@@ -955,7 +1089,12 @@ function App() {
                   ["coverage", t("اختبار التوريد", "Backtest")],
                   ["count", t("الجرد", "Count")],
                   ["returns", t("الإرجاع", "Returns")],
-                ].map(([key, title]) => (
+                ]
+                  .filter(
+                    ([key]) =>
+                      tools || dailyTools.includes(key) || key === page,
+                  )
+                  .map(([key, title]) => (
                   <button
                     key={key}
                     aria-pressed={page === key}
@@ -966,6 +1105,13 @@ function App() {
                     {title}
                   </button>
                 ))}
+                <button
+                  className="subMore"
+                  aria-expanded={tools}
+                  onClick={() => toolsOpen(!tools)}
+                >
+                  {tools ? t("أدوات أقل", "Fewer tools") : t("أدوات أخرى", "More tools")}
+                </button>
               </div>
             )}
             {slow && (po.error ? (
@@ -1132,7 +1278,7 @@ function App() {
                 <p role="status">{t("جارٍ تحميل الأرصدة…", "Loading stock…")}</p>
               ))}
             {main && (
-              <section className={report ? "productTable reportRows" : "productTable"}>
+              <section className={report ? "productTable reportRows" : "productTable reportRows briefRows"}>
                 {report && !id && (
                   <Views
                     key={scope}
@@ -1153,15 +1299,16 @@ function App() {
                       disabled={!list.length}
                       onClick={() =>
                         download([
-                          productHead,
+                          ["SKU", ...productHead],
                           ...list.map((p) => [
                             p.k,
+                            title(p.k),
                             money(p.sales),
                             p.margin === null ? null : +p.margin.toFixed(2),
                             money(p.profit),
                             p.units,
-                            p.returns,
-                            money(p.discount),
+                            absent("returnedQty") ? null : p.returns,
+                            absent("netDiscount") ? null : money(p.discount),
                             money(p.cost),
                           ]),
                         ])
@@ -1241,7 +1388,7 @@ function App() {
                 )}
                 <Grid
                   label={t("أداء المنتجات", "Product performance")}
-                  labelCells={report}
+                  labelCells
                   initialLimit={restoreGrid?.count}
                   t={t}
                   head={productHead}
@@ -1267,8 +1414,8 @@ function App() {
                     ),
                     fmt(p.profit),
                     p.units,
-                    p.returns,
-                    fmt(p.discount),
+                    absent("returnedQty") ? "—" : p.returns,
+                    absent("netDiscount") ? "—" : fmt(p.discount),
                     fmt(p.cost),
                   ];}}}
                 />
@@ -1298,6 +1445,11 @@ function App() {
                       end,
                     ])}
                     {...{ items, t, fmt, pct, currency, sku }}
+                    startCost={
+                      Number.isSafeInteger(history.state?.cost)
+                        ? history.state.cost
+                        : undefined
+                    }
                   />
                 )}
                 <section>
@@ -1311,6 +1463,7 @@ function App() {
                 key={scope}
                 scope={scope}
                 t={t}
+                hasStock={!absent("onHand")}
                 signals={stocks.map(({ k, l, qty }) => ({
                   k,
                   qty,
@@ -1338,13 +1491,14 @@ function App() {
                     disabled={!selected.length}
                     onClick={() =>
                       download([
-                        ["sku", "onHand", "leadDays", "safety", "reorder"],
+                        ["sku", "onHand", "leadDays", "safety", "reorder", "product"],
                         ...selected.map(({ k, l, qty }) => [
                           k,
                           l.onHand,
                           l.leadDays,
                           l.safety,
                           qty,
+                          title(k),
                         ]),
                       ])
                     }
@@ -1390,7 +1544,7 @@ function App() {
                     rows={displayed.map(({ k, l, qty, demand, incoming }) => [
                       <input
                         type="checkbox"
-                        aria-label={k}
+                        aria-label={title(k) + " · " + k}
                         disabled={!qty}
                         checked={!!qty && !omit.includes(k)}
                         onChange={(e) =>
@@ -1422,7 +1576,7 @@ function App() {
                           <label className="stockCheck">
                             <input
                               type="checkbox"
-                              aria-label={k}
+                              aria-label={title(k) + " · " + k}
                               disabled={!qty}
                               checked={!!qty && !omit.includes(k)}
                               onChange={(e) =>
@@ -1459,7 +1613,7 @@ function App() {
                       <details>
                         <summary
                           aria-label={
-                            t("تفاصيل التوريد", "Supply details") + " · " + k
+                            t("تفاصيل التوريد", "Supply details") + " · " + title(k)
                           }
                         >
                           {t("تفاصيل التوريد", "Supply details")}
@@ -1551,8 +1705,8 @@ function App() {
             )}
           </>
         )}
-      </main>
-    </>
+            </main>
+    </ProductNames>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

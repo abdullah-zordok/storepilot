@@ -1,3 +1,4 @@
+import { ProductLabel, useOptionLabel } from "./productNames";
 import { useMemo, useState, useRef, useEffect } from "react";
 import type { T } from "./ui";
 import {
@@ -12,6 +13,7 @@ import "./nextBasket.css";
 type Props = { people: People; t: T; days: number };
 export function NextBasket({ people, t, days }: Props) {
   const options = useMemo(() => choices(people), [people]);
+  const option = useOptionLabel();
   const [choice, select] = useState("");
   const sku = choice || options[0]?.sku;
   if (!sku)
@@ -30,8 +32,7 @@ export function NextBasket({ people, t, days }: Props) {
         <select value={sku} onChange={(e) => select(e.target.value)}>
           {options.map((o) => (
             <option key={o.sku} value={o.sku}>
-              {o.sku}
-              {o.name ? " · " + o.name : ""} ({o.count})
+              {option(o.sku)} · {o.count}
             </option>
           ))}
         </select>
@@ -172,7 +173,7 @@ function Results({ people, sku, t, days }: Props & { sku: string }) {
               onClick={() => inspect("#" + row.sku)}
             >
               <span>
-                <bdi>{row.sku}</bdi> {row.name}
+                <ProductLabel sku={row.sku} />
               </span>
               <i>
                 <i style={{ width: (row.count / kept) * 100 + "%" }} />
@@ -248,7 +249,7 @@ function Results({ people, sku, t, days }: Props & { sku: string }) {
                       {t("المحتفظ به من المطلوب", "Kept / ordered")}
                       {Array.from(v.items.values(), (item) => (
                         <div key={item.sku}>
-                          <bdi>{item.sku}</bdi> ·{" "}
+                          <ProductLabel sku={item.sku} /> ·{" "}
                           <bdi dir="ltr">
                             {item.kept} / {item.bought}
                           </bdi>

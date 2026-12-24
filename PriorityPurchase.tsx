@@ -1,3 +1,4 @@
+import { ProductLabel } from "./productNames";
 import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
 import { ClipboardList, Truck, CheckCircle2 } from "lucide-react";
 import { shift } from "./domain";
@@ -278,7 +279,7 @@ export function PriorityPurchase({
                     notice(
                       c.id +
                         " · " +
-                        row.s.k +
+                        (name(row.s) || row.s.k) +
                         " · " +
                         c.prior +
                         " + " +
@@ -335,9 +336,9 @@ export function PriorityPurchase({
                               patch(p.ref, { enabled: e.target.checked })
                             }
                           />
-                          <bdi>{s.k}</bdi>
+                          <ProductLabel sku={s.k} />
                         </label>
-                        {name(s) && <strong>{name(s)}</strong>}
+                        
                         <bdi>
                           {validVendor(c.vendor)
                             ? c.vendor.trim()

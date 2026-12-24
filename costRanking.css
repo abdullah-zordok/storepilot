@@ -1,0 +1,220 @@
+.productName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.productName > span {
+  font-family: "Noto Sans Arabic Variable", Arial, sans-serif;
+}
+.productName small {
+  font: 500 12px/1.5 Arial, sans-serif;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.costFocus {
+  padding-bottom: 14px;
+}
+.cfHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+.cfHead h2 svg {
+  color: var(--blue);
+}
+.cfCut {
+  font-size: 13px;
+  font-weight: 600;
+  color: #304860;
+}
+.cfCut input {
+  width: 190px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.cfCut output {
+  min-width: 46px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--pale);
+  color: #104982;
+  font: 700 15px/1.6 Arial, sans-serif;
+  text-align: center;
+}
+.costFocus .cfAnswer {
+  margin: 6px 0 12px;
+  color: #101c28;
+  font-size: 15px;
+}
+.cfAnswer b {
+  display: inline;
+}
+.cfAnswer strong {
+  color: #006b4b;
+  white-space: nowrap;
+}
+.costFocus ol {
+  list-style: none;
+  margin: 0 -24px;
+  padding: 0;
+}
+.cfColumns,
+.costFocus li button {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.7fr) 0.8fr 1.2fr minmax(190px, 1.3fr) 92px;
+  gap: 4px 20px;
+  align-items: center;
+}
+.cfColumns {
+  margin: 0 -24px;
+  padding: 7px 24px;
+  background: #eef4fa;
+  color: #324961;
+  font-size: 13px;
+  font-weight: 700;
+}
+.costFocus li button {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 24px;
+  border: 0;
+  border-top: 1px solid #e5ebf2;
+  border-radius: 0;
+  text-align: start;
+  justify-content: stretch;
+  font-size: 14px;
+  color: #101c28;
+}
+.costFocus li button:focus-visible {
+  outline-offset: -3px;
+}
+.costFocus li span > small:first-child {
+  display: none;
+}
+.cfName {
+  font-weight: 700;
+}
+.cfGain {
+  display: grid;
+  grid-template-columns: 128px minmax(30px, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.cfGain strong {
+  color: #006b4b;
+  white-space: nowrap;
+}
+.cfGain > i {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: #e4edf6;
+  overflow: hidden;
+}
+.cfGain > i i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #1c8a68;
+}
+.cfOpen {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--blue);
+  font-size: 13px;
+}
+[dir="rtl"] .cfOpen svg {
+  transform: scaleX(-1);
+}
+.cfFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 12px;
+  border-top: 1px solid #e5ebf2;
+  margin-inline: -24px;
+  padding-inline: 24px;
+}
+.cfFoot > small {
+  flex: 1 1 320px;
+}
+.cfFoot b {
+  display: inline;
+}
+.cfEmpty {
+  padding-bottom: 8px;
+}
+@media (max-width: 760px) {
+  .cfCut {
+    width: 100%;
+  }
+  .cfCut input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .cfColumns {
+    display: none;
+  }
+  .costFocus ol,
+  .cfFoot {
+    margin-inline: -14px;
+  }
+  .cfFoot {
+    padding-inline: 14px;
+  }
+  .costFocus .cfAnswer {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .costFocus li button {
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 14px;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .costFocus li span > small:first-child {
+    display: inline;
+  }
+  .cfName {
+    grid-column: 1 / 3;
+  }
+  .cfOpen {
+    grid-area: 1 / 3;
+  }
+  .cfUnits,
+  .cfMargin {
+    grid-row: 2;
+  }
+  .cfMargin {
+    grid-column: 2 / 4;
+    justify-self: end;
+  }
+  .cfGain {
+    grid-column: 1 / -1;
+    grid-template-columns: 72px 116px 1fr;
+    gap: 6px;
+  }
+}
+@media print {
+  .costFocus {
+    display: none;
+  }
+}
+.link:has(.productName) {
+  justify-content: flex-start;
+  text-align: start;
+}

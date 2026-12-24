@@ -1,3 +1,4 @@
+import { ProductLabel } from "./productNames";
 import { useEffect, useState, useRef } from "react";
 import { shift, type Line } from "./domain";
 import { Grid, type T } from "./ui";
@@ -223,7 +224,7 @@ export default function Historical({
                     {selected?.proposed != null ? (
                       <div className="btCoverage">
                         <strong>
-                          <bdi>{selected.sku}</bdi> ·{" "}
+                          <ProductLabel sku={selected.sku} /> ·{" "}
                           {t(
                             "الاقتراح قبل القياس",
                             "Proposal before measurement",
@@ -337,7 +338,7 @@ export default function Historical({
                     t("الحالة", "Status"),
                   ]}
                   rows={result.rows.map((r) => [
-                    <bdi>{r.sku}</bdi>,
+                    <ProductLabel sku={r.sku} />,
                     r.lead,
                     r.zeroDays,
                     <b className={r.issue ? "bad" : "good"}>{reason(r)}</b>,
@@ -376,7 +377,7 @@ function Results({
       <div className="btFocus" tabIndex={-1}>
         {r && (
           <h3>
-            <bdi>{r.sku}</bdi> · {t("وحدات", "Units")}
+            <ProductLabel sku={r.sku} /> · {t("وحدات", "Units")}
           </h3>
         )}
         {r && m ? (
@@ -503,7 +504,7 @@ function ResultList({
             aria-pressed={r === l}
             onClick={() => inspect(l.sku)}
           >
-            <bdi>{l.sku}</bdi>
+            <ProductLabel sku={l.sku} />
           </button>,
           l.proposed ?? "—",
           l.metric?.matched ?? "—",

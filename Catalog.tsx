@@ -171,10 +171,12 @@ export function Catalog({
   t,
   go,
   fmt,
-  currency,
+    currency,
   demo,
+  hasStock,
 }: {
   demo: boolean;
+  hasStock: boolean;
   stocks: Stock[];
   t: T;
   go: (s: string) => void;
@@ -286,22 +288,24 @@ export function Catalog({
                     {fmt(sales)} {currency}
                   </bdi>
                 </div>
-                <b className={!l.onHand ? "bad" : qty ? "low" : "good"}>
+                {hasStock && <b className={!l.onHand ? "bad" : qty ? "low" : "good"}>
                   {!l.onHand
                     ? t("نفد", "Out")
                     : t("متاح ", "On hand ") + l.onHand}
-                  {incoming ? " · " + t("قادم ", "Inbound ") + incoming : ""}
-                </b>
+                                    {incoming ? " · " + t("قادم ", "Inbound ") + incoming : ""}
+                </b>}
               </div>
               <div className="row">
                 <button onClick={() => go("/reports/" + ref)}>
                   <ChartColumn />
                   {t("تقرير", "Report")}
                 </button>
-                <button onClick={() => go("/stock/" + ref)}>
-                  <Warehouse />
-                  {t("المخزون", "Stock")}
-                </button>
+                                {hasStock && (
+                  <button onClick={() => go("/stock/" + ref)}>
+                    <Warehouse />
+                    {t("المخزون", "Stock")}
+                  </button>
+                )}
               </div>
             </div>
           </article>

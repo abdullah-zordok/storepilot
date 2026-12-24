@@ -1,3 +1,4 @@
+import { ProductLabel, useOptionLabel } from "./productNames";
 import "./count.css";
 import { useRef, useState } from "react";
 import {
@@ -59,6 +60,7 @@ export function StockCount({
   selected,
   choose,
 }: Props) {
+  const option = useOptionLabel();
   const confirming = useRef(false);
   const [pinned] = useState(
     () =>
@@ -97,7 +99,9 @@ export function StockCount({
       ? Number(value)
       : null;
   const diff = actual === null ? null : actual - expected;
-  const num = (v: number) => v.toLocaleString(t("ar-SA-u-nu-latn", "en-GB"));
+  const num = (v: number) => v
+      .toLocaleString(t("ar-SA-u-nu-latn", "en-GB"))
+      .replace(/[\u061c\u200e\u200f]/g, "");
   const signed = (n: number) => (n > 0 ? "+" : "") + num(n);
   const name = l.name ? (demo ? local(l.name, t) : l.name) : k;
   const byRef = new Map(stocks.map((r) => [r.ref, r.k]));
@@ -213,8 +217,7 @@ export function StockCount({
           >
             {stocks.map((r) => (
               <option key={r.ref} value={r.ref}>
-                {r.k}{" "}
-                {r.l.name ? "· " + (demo ? local(r.l.name, t) : r.l.name) : ""}
+                {option(r.k)}
               </option>
             ))}
           </select>
@@ -303,7 +306,7 @@ export function StockCount({
                 <CheckCircle2 />
                 <h2>{t("سُجّلت التسوية", "Adjustment recorded")}</h2>
                 <p>
-                  <bdi>{k}</bdi> · {labels[saved.reason]}
+                  <ProductLabel sku={k} /> · {labels[saved.reason]}
                 </p>
                 <div className="countSummary">
                   <span>

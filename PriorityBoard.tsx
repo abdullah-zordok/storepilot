@@ -1,3 +1,4 @@
+import { ProductLabel, useOptionLabel } from "./productNames";
 import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -85,6 +86,7 @@ export function Priorities({
   }, [simulation]);
   const goals = book.targets ?? [],
     catalog = new Map(stocks.map((s) => [s.ref, s]));
+  const option = useOptionLabel();
   const options = [...stocks].sort((a, b) => a.k.localeCompare(b.k));
   const [include, count] = useState(true),
     [protect, guard] = useState(false),
@@ -553,8 +555,7 @@ export function Priorities({
                       {[...items].map(([ref, r]) => (
                         <div className="prNeed" key={ref}>
                           <div>
-                            <bdi>{sku(ref)}</bdi>
-                            <small>{name(catalog.get(ref)!)}</small>
+                            <ProductLabel sku={sku(ref)} />
                           </div>
                           <div>
                             {r.needs.map((n) => (
@@ -644,8 +645,7 @@ export function Priorities({
                               />
                             </div>
                             <div>
-                              <bdi>{s.k}</bdi>
-                              <small>{name(s)}</small>
+                              <ProductLabel sku={s.k} />
                             </div>
                           </div>
                           <div className="prBreak">
@@ -738,7 +738,7 @@ export function Priorities({
                 .filter((p) => p.pending || p.overdue || p.drafts.length)
                 .map((p) => (
                   <div key={p.ref}>
-                    <bdi>{sku(p.ref)}</bdi> · {t("غير محتسب", "Excluded")} ·{" "}
+                    <ProductLabel sku={sku(p.ref)} /> · {t("غير محتسب", "Excluded")} ·{" "}
                     {[
                       p.pending ? t("بلا موعد ", "Undated ") + p.pending : "",
                       p.overdue ? t("متأخر ", "Overdue ") + p.overdue : "",
@@ -762,7 +762,7 @@ export function Priorities({
           {pools.map((s) => (
             <details className="prAudit" id={"audit-" + s.ref} key={s.ref}>
               <summary>
-                <bdi>{sku(s.ref)}</bdi> · {t("العجز", "Short")} {s.short} ·{" "}
+                <ProductLabel sku={sku(s.ref)} /> · {t("العجز", "Short")} {s.short} ·{" "}
                 {t("المسودات", "Drafts")}{" "}
                 {s.drafts.reduce((n, d) => n + d.qty, 0)}
                 {s.lots.length > 0 && (
@@ -886,7 +886,7 @@ export function Priorities({
                   >
                     {options.map((s) => (
                       <option value={s.ref} key={s.ref}>
-                        {s.k} {name(s)}
+                        {option(s.k)}
                       </option>
                     ))}
                   </select>

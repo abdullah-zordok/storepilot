@@ -1,3 +1,4 @@
+import { useOptionLabel } from "./productNames";
 import { BundleLab } from "./BundleLab";
 import { useRef, useState } from "react";
 import {
@@ -41,6 +42,7 @@ export function BasketAnalysis({
 }: Props) {
   const data = baskets(lines, store, currency);
   const catalog = new Map(stocks.map((s) => [s.k, s]));
+  const option = useOptionLabel();
   const options = [...catalog.keys()].sort();
   const [selection, set] = useState(
       () => stocks.find((s) => s.ref === history.state?.pairRef)?.k ?? "",
@@ -189,8 +191,7 @@ export function BasketAnalysis({
               )}
               {options.map((k) => (
                 <option value={k} key={k}>
-                  {k}
-                  {text(k) !== k ? " · " + text(k) : ""}
+                  {option(k)}
                 </option>
               ))}
             </select>

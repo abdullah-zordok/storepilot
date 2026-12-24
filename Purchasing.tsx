@@ -1,3 +1,4 @@
+import { ProductLabel, useOptionLabel, useTitle } from "./productNames";
 import { useEffect, useRef, useState } from "react";
 import { Download, ArrowLeftRight, Truck, PackageCheck } from "lucide-react";
 import {
@@ -70,6 +71,7 @@ export function Draft({
   Common,
   "download" | "book" | "stocks"
 >) {
+  const productTitle = useTitle();
   usePurchaseFocus();
   const [items, update] = useState(() =>
     rows.map(({ l, ref, qty, cost }) => ({
@@ -150,11 +152,11 @@ export function Draft({
       {!preview ? (
         items.map((i, index) => (
           <div className="purchaseLine" key={i.ref}>
-            <bdi>{rows.find((r) => r.ref === i.ref)?.k}</bdi>
+            <ProductLabel sku={rows.find((r) => r.ref === i.ref)?.k} />
             <label>
               {t("المورد", "Supplier")}
               <input
-                aria-label={t("المورد", "Supplier") + " · " + rows[index]?.k}
+                aria-label={t("المورد", "Supplier") + " · " + productTitle(rows[index]?.k ?? "")}
                 aria-invalid={!validVendor(i.vendor)}
                 aria-describedby={
                   !validVendor(i.vendor) ? "vendor-" + index : undefined
@@ -173,7 +175,7 @@ export function Draft({
                 min="1"
                 max="9999999"
                 inputMode="numeric"
-                aria-label={t("الكمية", "Quantity") + " · " + rows[index]?.k}
+                aria-label={t("الكمية", "Quantity") + " · " + productTitle(rows[index]?.k ?? "")}
                 aria-invalid={!goodQty(i.qty)}
                 aria-describedby={!goodQty(i.qty) ? "qty-" + index : undefined}
                 onFocus={() => (lastEdit.current = index * 2 + 1)}
@@ -257,6 +259,7 @@ function OrderPanel({
   dispatch,
   blocked,
 }: Common & { o: Order }) {
+  const productTitle = useTitle();
   usePurchaseFocus();
   const [counts, set] = useState<Record<string, string>>({});
   const [message, notice] = useState<{ units: number; total: number } | null>(
@@ -334,7 +337,7 @@ function OrderPanel({
         const invalid = !!v && (!Number.isInteger(+v) || +v <= n || +v > i.qty);
         return (
           <div className="purchaseLine" key={i.ref}>
-            <bdi>{sku(i.ref)}</bdi>
+            <ProductLabel sku={sku(i.ref)} />
             {n > 0 && onCount && (
               <button className="countLink" onClick={() => onCount(i.ref)}>
                 {t("جرد الصنف", "Count item")}
@@ -358,7 +361,7 @@ function OrderPanel({
                   max={i.qty}
                   inputMode="numeric"
                   aria-label={
-                    t("الإجمالي المستلم", "Total received") + " · " + sku(i.ref)
+                    t("الإجمالي المستلم", "Total received") + " · " + productTitle(sku(i.ref))
                   }
                   aria-invalid={invalid}
                   aria-describedby={invalid ? "bounds-" + i.ref : undefined}
@@ -618,6 +621,7 @@ export function Timeline({
   stocks: Stock[];
   t: T;
 }) {
+  const option = useOptionLabel();
   const [ref, choose] = useState("");
   const s =
     stocks.find((s) => s.ref === ref) ??
@@ -638,7 +642,7 @@ export function Timeline({
         >
           {stocks.map((r) => (
             <option key={r.k} value={r.ref}>
-              {r.k} · {demo ? local(r.l.name, t) : r.l.name || "—"}
+              {option(r.k)}
             </option>
           ))}
         </select>

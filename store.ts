@@ -1,9 +1,9 @@
-import type { parse } from "./domain";
-export type Batch = ReturnType<typeof parse> & {
+import type { parseFile, ImportOptions } from "./importMap";
+export type Batch = ReturnType<typeof parseFile> & {
   fingerprint: string;
   refs: Map<string, string>;
 };
-export type Source = { file: Blob; map?: number[]; demo: boolean };
+export type Source = { file: Blob; map?: number[]; options?: ImportOptions; demo: boolean };
 export function storage(value?: Source | null, purge = false) {
   return new Promise<Source | undefined>((resolve, reject) => {
     const req = indexedDB.open("storepilot", 1);

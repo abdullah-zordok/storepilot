@@ -1,3 +1,4 @@
+import { ProductLabel } from "./productNames";
 import { useState } from "react";
 import { ArrowLeft, CalendarDays, PackagePlus } from "lucide-react";
 import { shift } from "./domain";
@@ -122,7 +123,7 @@ export function DraftIncrease({
             <bdi>{order.id}</bdi> · <bdi>{order.vendor}</bdi>
           </strong>
           <span>
-            <bdi>{stock.k}</bdi> {title}
+            <ProductLabel sku={stock.k} />
           </span>
         </div>
         <div className="incGrid">

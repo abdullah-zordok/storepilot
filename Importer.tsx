@@ -9,11 +9,13 @@ export const ImportDetails = deferredView(() =>
 export function Importer({
   t,
   batch,
+  busy,
   preview,
   confirm,
   clear,
 }: {
   t: T;
+  busy: boolean;
   batch?: Batch & { source: Source };
   preview: (s: Promise<Source>) => void;
   confirm: () => void;
@@ -31,6 +33,12 @@ export function Importer({
           "Files stay on this device. Use anonymous IDs only.",
         )}{" "}
         CSV · UTF-8 · 5 MB · 30,000
+      </p>
+      <p>
+        {t(
+          "يكفي أربعة أعمدة: التاريخ والمنتج والكمية وسعر الوحدة، بعناوين عربية أو إنجليزية. أضف تكلفة الوحدة لترى الربح والهامش.",
+          "Four columns are enough: date, product, quantity and unit price, with Arabic or English headers. Add unit cost to see profit and margin.",
+        )}
       </p>
       <div className="row">
         <label className="button primary file">
@@ -53,11 +61,15 @@ export function Importer({
           <Download />
           {t("تنزيل العينة", "Download sample")}
         </a>
+        <a download href="/template.csv">
+          <Download />
+          {t("قالب بسيط", "Simple template")}
+        </a>
         <a download href="/errors.csv">
           {t("مثال أخطاء", "Error sample")}
         </a>
       </div>
-      <ImportDetails {...{ t, batch, preview, confirm, clear }} />
+      <ImportDetails {...{ t, batch, busy, preview, confirm, clear }} />
     </section>
   );
 }

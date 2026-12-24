@@ -1,3 +1,4 @@
+import { ProductLabel } from "./productNames";
 import { useState } from "react";
 import { CheckCircle2, RotateCcw, Target } from "lucide-react";
 import { Impact } from "./features";
@@ -9,13 +10,15 @@ type Props = {
   items: Line[];
   currency: string;
   sku: string;
+  // Offered by the ranking on the overview. Still editable here.
+  startCost?: number;
   t: T;
   fmt: (n: number | null) => string;
   pct: (n: number | null) => string;
 };
 const fixed = (v: number) => (v / 100).toFixed(2);
-export function UnitSimulation({ items, currency, sku, t, fmt, pct }: Props) {
-  const [cost, setCost] = useState(""),
+export function UnitSimulation({ items, currency, sku, startCost, t, fmt, pct }: Props) {
+  const [cost, setCost] = useState(startCost === undefined ? "" : fixed(startCost)),
     [price, setPrice] = useState(""),
     [goal, target] = useState(""),
     [backup, remember] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export function UnitSimulation({ items, currency, sku, t, fmt, pct }: Props) {
     <section className="marginLab">
       <div className="mlHead">
         <h2>
-          {t("محاكاة الوحدة", "Unit simulator")} · <bdi>{sku}</bdi>
+          {t("محاكاة الوحدة", "Unit simulator")} · <ProductLabel sku={sku} />
         </h2>
         <button
           className="mlReset"

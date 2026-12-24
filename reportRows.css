@@ -38,6 +38,7 @@
     position: static;
     align-self: center;
     background: transparent;
+    box-shadow: none;
   }
   .reportRows.productTable .scroll tr td:nth-child(3) {
     grid-area: 1 / 2;
@@ -62,5 +63,38 @@
   .reportRows.productTable .scroll .link {
     padding-inline: 5px;
     font-size: 15px;
+  }
+}
+
+/* On a phone the performance list leads with what the decision needs: units,
+   margin and profit. Returns, discounts and cost stay in Reports. */
+@media screen and (max-width: 600px) {
+  .briefRows.productTable .scroll tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 8px 4px 12px;
+  }
+  .briefRows.productTable .scroll tr td:first-child {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .briefRows.productTable .scroll tr td:nth-child(2) {
+    grid-area: 1 / 3;
+    align-self: center;
+  }
+  .briefRows.productTable .scroll tr td:nth-child(5) {
+    grid-area: 2 / 1;
+  }
+  .briefRows.productTable .scroll tr td:nth-child(3) {
+    grid-area: 2 / 2;
+    display: block;
+  }
+  .briefRows.productTable .scroll tr td:nth-child(4) {
+    grid-area: 2 / 3;
+  }
+  .briefRows.productTable .scroll tr td:nth-child(n + 6) {
+    display: none;
+  }
+  .briefRows .link {
+    white-space: normal;
   }
 }

@@ -1,10 +1,11 @@
+import { ProductLabel } from "./productNames";
 import { useState } from "react";
 import type { T } from "./ui";
 import { shift } from "./domain";
 import { Bookmark, Trash2 } from "lucide-react";
 
 import type { initial } from "./features";
-import "./reportRows.css";
+
 type Filters = typeof initial;
 type Saved = { name: string; scope: string; filters: Filters };
 function read(key: string) {
@@ -170,11 +171,13 @@ type Signal = {
 };
 export function Alerts({
   scope,
-  signals,
+    signals,
+  hasStock,
   t,
   visit,
 }: {
   scope: string;
+  hasStock: boolean;
   signals: Signal[];
   t: T;
   visit: (k: string, stock: boolean) => void;
@@ -238,7 +241,7 @@ export function Alerts({
             />
             %
           </label>
-          <label>
+                    {hasStock && <label>
             {t("اقتراح طلب يبدأ من", "Reorder at least")}
             <input
               type="number"
@@ -254,8 +257,8 @@ export function Alerts({
                 })
               }
             />
-            {t("وحدة", "units")}
-          </label>
+                        {t("وحدة", "units")}
+          </label>}
           <button onClick={() => adjust({ margin: 20, qty: 1 })}>
             {t("القيم الأصلية", "Reset rules")}
           </button>
@@ -267,7 +270,7 @@ export function Alerts({
         )}
       </section>
       <div className="alerts">
-        {[low, stock].map((list, i) => (
+        {(hasStock ? [low, stock] : [low]).map((list, i) => (
           <section key={i}>
             <h2>
               {i
@@ -280,7 +283,7 @@ export function Alerts({
             )}
             {list.map((s) => (
               <div className="signal" key={s.k}>
-                <bdi>{s.k}</bdi>
+                <ProductLabel sku={s.k} />
                 <span className="bad">
                   {i
                     ? (s.onHand ? t("منخفض", "Low") : t("نفد", "Out")) +

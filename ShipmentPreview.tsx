@@ -1,3 +1,4 @@
+import { useTitle } from "./productNames";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Download, Undo2, Truck, CalendarDays } from "lucide-react";
 import { allocate, validDelay, type Resource } from "./priorities";
@@ -57,6 +58,7 @@ export function ShipmentPreview({
   verifyBook,
   back,
 }: Props) {
+  const productTitle = useTitle();
   const [date, setDate] = useState(() => shift(s.date, 1)),
     [omit, exclude] = useState(false),
     [expired, expire] = useState(false);
@@ -243,7 +245,7 @@ export function ShipmentPreview({
             <Truck />
             <strong>
               <bdi>
-                {s.id} · {sku(s.ref)}
+                {s.id} · {productTitle(sku(s.ref))}
               </bdi>
             </strong>
             <span>

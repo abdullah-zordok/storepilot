@@ -91,7 +91,7 @@ export function Impact({
         {t("فرق مجمل الربح", "Gross profit change")}
         <strong
           dir="ltr"
-          className={delta === null ? "" : delta >= 0 ? "good" : "bad"}
+          className={!delta ? "" : delta > 0 ? "good" : "bad"}
         >
           {delta === null
             ? "—"
@@ -121,7 +121,8 @@ export const initial = {
   threshold: 20,
   weak: false,
   day: "",
-  sort: "sales",
+    sort: "sales",
+  cut: 5,
   until: "",
 };
 export function clearSettings() {

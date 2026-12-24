@@ -221,7 +221,7 @@ export function Chart({
               <b
                 dir="ltr"
                 className={
-                  prior[index] < first
+                                    prior[index] < first || current[index] === previous[index]
                     ? ""
                     : current[index] < previous[index]
                       ? "bad"

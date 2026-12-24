@@ -1063,11 +1063,7 @@ nav button {
   }
 }
 @media screen and (max-width: 830px) {
-  nav button:last-child {
-    color: var(--blue);
-    font-weight: 750;
-  }
-  nav button:nth-child(-n + 4) {
+    nav > button {
     border-bottom: 1px solid var(--line);
   }
 }
@@ -1412,3 +1408,5 @@ nav button {
   .plot .graph { margin: 16px 23px 36px 62px; }
   .plot .tick:last-of-type:not(:only-of-type) { transform: translateX(-65%); }
 }
+
+.stats b.neutral { background: #eaf0f6; color: #384f66; }

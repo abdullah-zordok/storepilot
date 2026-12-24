@@ -1,3 +1,4 @@
+import { ProductLabel, useOptionLabel } from "./productNames";
 import "./count.css";
 import "./returns.css";
 import { useState, useRef } from "react";
@@ -63,6 +64,7 @@ export function SupplierReturns({
   const [filter, show] = useState(""),
     [kind, type] = useState(""),
     [limit, more] = useState(30);
+  const option = useOptionLabel();
   const lock = useRef(false),
     panel = useRef<HTMLElement>(null);
   const lot = batches.find((b) => b.batch === batch),
@@ -193,7 +195,7 @@ export function SupplierReturns({
   }
   const options = batches.map((b) => (
     <option key={b.batch} value={b.batch}>
-      {b.batch} · {byRef.get(b.ref)?.k} ·{" "}
+      {b.batch} · {option(byRef.get(b.ref)?.k ?? "")} ·{" "}
       {new Date(b.time).toLocaleString("sv-SE").slice(0, 16)}
     </option>
   ));
@@ -528,7 +530,7 @@ export function SupplierReturns({
           {open.map((r) => (
             <article key={r.id}>
               <div>
-                <bdi>{byRef.get(r.ref)?.k}</bdi> · <bdi>{r.batch}</bdi>
+                <ProductLabel sku={byRef.get(r.ref)?.k} /> · <bdi>{r.batch}</bdi>
                 <small>
                   {labels[r.reason]} · {date(r.time)} · {r.id.slice(0, 6)}
                 </small>
@@ -588,7 +590,7 @@ export function SupplierReturns({
         {events.slice(0, limit).map((m) => (
           <article key={m.id}>
             <div>
-              <bdi>{byRef.get(m.ref)?.k}</bdi> · <bdi>{m.batch}</bdi>
+              <ProductLabel sku={byRef.get(m.ref)?.k} /> · <bdi>{m.batch}</bdi>
               <small>
                 {date(m.time)} · {m.parent.slice(0, 6)}
               </small>
