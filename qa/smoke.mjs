@@ -140,9 +140,15 @@ try {
     const expected = await p
       .locator("tbody tr:has(:checked)")
       .evaluateAll((rows) =>
-        rows.map((r) =>
-          [1, 3, 6, 7, 2].map((i) => r.cells[i].innerText.trim()),
-        ),
+        rows.map((r) => {
+          // The table leads with the name; the file keeps the SKU first.
+          const [name, sku] = r.cells[1].innerText.split("\n");
+          return [
+            sku,
+            ...[3, 6, 7, 2].map((i) => r.cells[i].innerText.trim()),
+            name,
+          ];
+        }),
       );
     const download = async () => {
       const event = p.waitForEvent("download");
@@ -161,7 +167,7 @@ try {
     await click("حفظ المنظور");
     assert.deepEqual(
       (await download()).map((r) => r[0]),
-      await p.locator(".link").allTextContents(),
+      await p.locator(".link .productName small").allTextContents(),
     );
     await p.setViewportSize({ width: 390, height: 844 });
     for (const [i, name] of [

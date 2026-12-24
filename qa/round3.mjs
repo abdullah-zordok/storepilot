@@ -83,6 +83,7 @@ export async function round3({ p, url }) {
   await cut("receipt-en", 360);
   await click("العربية");
   await p.setViewportSize({ width: 1440, height: 900 });
+  await click("أدوات أخرى");
   await click("التغطية");
   await p.locator(".balances").waitFor();
   assert.equal(

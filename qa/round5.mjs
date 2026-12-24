@@ -200,6 +200,8 @@ export async function round5(browser, url) {
     assert.equal(await p.locator(".stats").innerText(), baseline);
     await p.locator(".controls select").first().selectOption("1");
     await click("المخزون");
+    if (!(await p.getByRole("button", { name: "الإرجاع", exact: true }).count()))
+      await click("أدوات أخرى");
     await click("الإرجاع");
     await p.getByRole("button", { name: "عرض أوامر التوريد" }).waitFor();
     await snap("empty", 360);
@@ -216,6 +218,8 @@ export async function round5(browser, url) {
     assert.equal(dubai[0].currency, "AED");
     assert.equal(dubai[0].store, "Dubai");
     await p.locator(".controls select").first().selectOption("0");
+    if (!(await p.getByRole("button", { name: "الإرجاع", exact: true }).count()))
+      await click("أدوات أخرى");
     await click("الإرجاع");
     await stock(9);
     assert.equal((await csv()).length, 3);

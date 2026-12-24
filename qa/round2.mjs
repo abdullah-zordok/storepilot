@@ -67,6 +67,7 @@ export async function round2({ p, click, snap, download, url, metrics }) {
   await p.locator(".alerts section").last().locator("button").first().click();
   assert.equal((await download()).length, 1);
   await nav("نظرة عامة");
+  await graph.scrollIntoViewIfNeeded();
   const box = await graph.boundingBox();
   await p.mouse.move(box.x + box.width * 0.15, box.y + 50);
   await p.mouse.down();
@@ -117,7 +118,7 @@ export async function round2({ p, click, snap, download, url, metrics }) {
   await nav("المنتجات");
   await p.locator(".link").first().click();
   const link = p.url(),
-    sku = await p.locator("h1").innerText();
+    sku = await p.locator("h1 small").innerText();
   assert.ok(!link.includes(sku));
   const sample = readFileSync(resolve("public/sample.csv"), "utf8")
     .trim()
@@ -138,7 +139,7 @@ export async function round2({ p, click, snap, download, url, metrics }) {
   await upload(sample.reverse());
   await p.goto(link);
   await p.locator(".simulation").waitFor();
-  assert.equal(await p.locator("h1").innerText(), sku);
+  assert.equal(await p.locator("h1 small").innerText(), sku);
   await nav("التقارير");
   assert.equal(await p.locator(".saved").count(), 2);
   await upload(sample.slice(1));

@@ -145,6 +145,8 @@ export async function round4(browser, url) {
     );
     assert.equal(log[0].reason, "Damaged stock");
     assert.ok(log.every((e) => e.currency === "SAR" && e.store === "Riyadh"));
+    if (!(await p.getByRole("button", { name: "Coverage", exact: true }).count()))
+      await click("More tools");
     await click("Coverage");
     await p.locator(".timeline select").selectOption({
       index: await p
